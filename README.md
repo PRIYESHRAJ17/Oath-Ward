@@ -6,10 +6,10 @@
 ---
 
 ## Live Deployment
-- **Live Website (Vercel):** *Deploying — link will be added right after verification*
-- **Live API (Render):** *Deploying — link will be added right after verification*
-- **Offline Cryptographic Verifier:** `/offline-verifier` *(zero-network browser verifier with `CSP: connect-src 'none'`)*
-- **Command Console:** `/console` *(all 42 `/api/v2/*` endpoints across 10 workspaces)*
+- **Live Website (Vercel):** [https://oath-ward.vercel.app](https://oath-ward.vercel.app)
+- **Live API (Render):** [https://oath-ward-api.onrender.com](https://oath-ward-api.onrender.com) (`GET /api/v2/health` verified `200 OK` directly and via Vercel proxy)
+- **Command Console:** [https://oath-ward.vercel.app/console](https://oath-ward.vercel.app/console) *(all 42 `/api/v2/*` endpoints across 10 workspaces)*
+- **Offline Cryptographic Verifier:** [https://oath-ward.vercel.app/offline-verifier](https://oath-ward.vercel.app/offline-verifier) *(zero-network browser verifier with `CSP: connect-src 'none'`)*
 
 > **Deployment Note:** The cloud-hosted preview runs the lightweight CPU rules, formal privacy, cryptographic governance, federated surveillance, and 42-endpoint API stack (`OATHWARD_WARMUP=0` to stay within Render Free Tier memory limits). Full offline neural ONNX models (`AI4Bharat IndicConformer-KN`, `PP-OCRv3 Devanagari/Kannada`, `Whisper`, and `XLM-R INT8 PII NER`, ~969 MB) run locally via Docker or on hospital workstations using `tools/download_models.py`.
 
