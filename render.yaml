@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: oath-ward-api
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install --upgrade pip && pip install -r requirements-render.txt
+    startCommand: python api_server.py
+    healthCheckPath: /api/v2/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.3"
+      - key: BACKEND_HOST
+        value: "0.0.0.0"
+      - key: OATHWARD_WARMUP
+        value: "0"
+      - key: OATHWARD_AIRGAP
+        value: "0"
+      - key: RAKSHA_SECRET
+        generateValue: true

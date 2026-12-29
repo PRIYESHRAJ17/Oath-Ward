@@ -1,0 +1,16 @@
+========================================================================
+  OathWard Stage Pre-Flight: FAIL (6/7 gates, 49353.6 ms)
+========================================================================
+  [PASS] 1. Cold boot (<2.0s)         0.678s
+  [PASS] 2. Base RSS (<512 MB)        43.2 MB
+  [PASS] 3. Air-gap self-check        blocked_probes=4
+  [PASS] 4. demo_pack manifest        20/20 sha256 ok | bundles=['judge_bundle.json']
+  [PASS] 5. oathward_verify --strict  exit=0 trust=pinned_trusted_key (1044.67 ms)
+  [PASS] 6. Live 5-Act Orchestrator   5/5 passed | 44784.45 ms | act4_miau=real_cohort | omop_erased=5 (5/5 tables)
+       - act1     PASS  24418.99 ms
+       - act2     PASS  6675.21 ms
+       - act3     PASS  223.39 ms
+       - act4     PASS  3293.44 ms
+       - act5     PASS  10166.09 ms
+  [FAIL] 7. Frontend & git guardrails  frontend_ready=False missing=0 syntax_err=2 ext_cdn=0 head=83e6dcf (from .git/refs/heads/master; git CLI no
+========================================================================

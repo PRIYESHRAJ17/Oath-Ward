@@ -1,0 +1,13 @@
+uhid,patient_name,sex,age,phone,abha_id,district,state,icd10,diagnosis,hba1c_pct,platelet_ul,medication,visit_date
+OW-26-1001,Raghavendra Rao,M,46,9845010137,14-2001-3001-4001,Mysuru,Karnataka,A90,Dengue Fever,7.1,82000,Paracetamol 500 mg OD,2026-04-02
+OW-26-1002,बसवराज गौड़ा,M,52,9845010274,14-2002-3002-4002,Lucknow,Uttar Pradesh,E11.9,Type 2 Diabetes,8.6,210000,Metformin 500 mg BD,2026-04-03
+OW-26-1003,ಬಸವರಾಜು ಗೌಡ,M,49,9845010411,14-2003-3003-4003,Bengaluru,Karnataka,I10,Essential Hypertension,6.2,240000,Amlodipine 5 mg OD,2026-04-04
+OW-26-1004,Kavitha Shetty,F,38,9845010548,14-2004-3004-4004,Mysuru,Karnataka,B50.9,Malaria,5.8,105000,Chloroquine 500 mg,2026-04-05
+OW-26-1005,सुनीता देवी,F,41,9845010685,14-2005-3005-4005,Hardoi,Uttar Pradesh,A15.0,Pulmonary Tuberculosis,6.1,195000,Rifampicin + Isoniazid,2026-04-06
+OW-26-1006,Arjun Menon,M,57,9845010822,14-2006-3006-4006,Mumbai,Maharashtra,E11.9,Type 2 Diabetes,9.2,230000,Insulin 10U,2026-04-07
+OW-26-1007,Meera Nair,F,34,9845010959,14-2007-3007-4007,Bengaluru,Karnataka,J45.9,Asthma,5.6,255000,Budesonide Inhaler,2026-04-08
+OW-26-1008,Suresh Kumar,M,44,9845011096,14-2008-3008-4008,Sitapur,Uttar Pradesh,A01.0,Typhoid Fever,6.4,160000,Cefixime 200 mg BD,2026-04-09
+OW-26-1009,Manjunath Hegde,M,61,9845011233,14-2009-3009-4009,Mandya,Karnataka,D57.1,Sickle Cell Disease,6.0,145000,Hydroxyurea 500 mg,2026-04-10
+OW-26-1010,Ananya Deshmukh,F,29,9845011370,14-2010-3010-4010,Mumbai,Maharashtra,A90,Dengue Fever,5.5,76000,Paracetamol 500 mg OD,2026-04-11
+OW-26-1011,ವಿಜಯ್ ಕುಮಾರ್,M,54,9845011507,14-2011-3011-4011,Udupi,Karnataka,E11.9,Type 2 Diabetes,8.9,220000,Metformin 500 mg BD,2026-04-12
+OW-26-1012,अरविंद शर्मा,M,63,9845011644,14-2012-3012-4012,Lucknow,Uttar Pradesh,I10,Essential Hypertension,6.8,205000,Amlodipine 5 mg OD,2026-04-13

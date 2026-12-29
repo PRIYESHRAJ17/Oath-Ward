@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 468" width="980" height="468" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="980" height="468" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="28" y="32" font-size="18" font-weight="700" fill="#0F172A">Hard Bare-Indic Stress Split (40 Docs, Zero Honorific/Label Frames)</text>
+<text x="28" y="52" font-size="11.5" fill="#64748B">Honest OOD stress: bare mid-sentence names, SMS abbrev., OCR typos, mixed-script | seed=2026, n_boot=1000</text>
+<text x="284.0" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">PII Recall (%) w/ 95% CI — Higher is Better</text>
+<line x1="204.0" y1="92" x2="204.0" y2="332" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="204.0" y="348" text-anchor="middle" font-size="10.5" fill="#475569">0%</text>
+<line x1="244.0" y1="92" x2="244.0" y2="332" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="244.0" y="348" text-anchor="middle" font-size="10.5" fill="#475569">25%</text>
+<line x1="284.0" y1="92" x2="284.0" y2="332" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="284.0" y="348" text-anchor="middle" font-size="10.5" fill="#475569">50%</text>
+<line x1="324.0" y1="92" x2="324.0" y2="332" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="324.0" y="348" text-anchor="middle" font-size="10.5" fill="#475569">75%</text>
+<line x1="364.0" y1="92" x2="364.0" y2="332" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="364.0" y="348" text-anchor="middle" font-size="10.5" fill="#475569">100%</text>
+<line x1="204" y1="92" x2="204" y2="332" stroke="#334155" stroke-width="1.4"/>
+<line x1="204" y1="332" x2="364" y2="332" stroke="#334155" stroke-width="1.4"/>
+<text x="194" y="120.0" text-anchor="end" font-size="10.8" font-weight="600" fill="#1E293B">Naive HIPS</text>
+<rect x="204" y="102.6" width="77.3" height="26.9" rx="3" fill="#7C3AED" fill-opacity="0.88"/>
+<line x1="264.0" y1="116.0" x2="298.7" y2="116.0" stroke="#0F172A" stroke-width="1.8"/>
+<line x1="264.0" y1="111.0" x2="264.0" y2="121.0" stroke="#0F172A" stroke-width="1.8"/>
+<line x1="298.7" y1="111.0" x2="298.7" y2="121.0" stroke="#0F172A" stroke-width="1.8"/>
+<text x="305.7" y="119.8" font-size="9.6" font-weight="600" fill="#0F172A">48.3% [38, 59]</text>
+<text x="194" y="168.0" text-anchor="end" font-size="10.8" font-weight="600" fill="#1E293B">OathWard Full (Rules+ONNX)</text>
+<rect x="204" y="150.6" width="72.0" height="26.9" rx="3" fill="#0F766E" fill-opacity="0.88"/>
+<line x1="264.0" y1="164.0" x2="288.0" y2="164.0" stroke="#0F172A" stroke-width="1.8"/>
+<line x1="264.0" y1="159.0" x2="264.0" y2="169.0" stroke="#0F172A" stroke-width="1.8"/>
+<line x1="288.0" y1="159.0" x2="288.0" y2="169.0" stroke="#0F172A" stroke-width="1.8"/>
+<text x="295.0" y="167.8" font-size="9.6" font-weight="600" fill="#0F172A">45.0% [38, 52]</text>
+<text x="194" y="216.0" text-anchor="end" font-size="10.8" font-weight="600" fill="#1E293B">Microsoft Presidio</text>
+<rect x="204" y="198.6" width="58.7" height="26.9" rx="3" fill="#D97706" fill-opacity="0.88"/>
+<line x1="246.7" y1="212.0" x2="281.3" y2="212.0" stroke="#0F172A" stroke-width="1.8"/>
+<line x1="246.7" y1="207.0" x2="246.7" y2="217.0" stroke="#0F172A" stroke-width="1.8"/>
+<line x1="281.3" y1="207.0" x2="281.3" y2="217.0" stroke="#0F172A" stroke-width="1.8"/>
+<text x="288.3" y="215.8" font-size="9.6" font-weight="600" fill="#0F172A">36.7% [27, 48]</text>
+<text x="194" y="264.0" text-anchor="end" font-size="10.8" font-weight="600" fill="#1E293B">OathWard (Rules-Only)</text>
+<rect x="204" y="246.6" width="42.7" height="26.9" rx="3" fill="#0284C7" fill-opacity="0.88"/>
+<line x1="237.3" y1="260.0" x2="256.0" y2="260.0" stroke="#0F172A" stroke-width="1.8"/>
+<line x1="237.3" y1="255.0" x2="237.3" y2="265.0" stroke="#0F172A" stroke-width="1.8"/>
+<line x1="256.0" y1="255.0" x2="256.0" y2="265.0" stroke="#0F172A" stroke-width="1.8"/>
+<text x="263.0" y="263.8" font-size="9.6" font-weight="600" fill="#0F172A">26.7% [21, 33]</text>
+<text x="194" y="312.0" text-anchor="end" font-size="10.8" font-weight="600" fill="#1E293B">Regex + EN NER</text>
+<rect x="204" y="294.6" width="13.3" height="26.9" rx="3" fill="#DC2626" fill-opacity="0.88"/>
+<line x1="210.6" y1="308.0" x2="225.3" y2="308.0" stroke="#0F172A" stroke-width="1.8"/>
+<line x1="210.6" y1="303.0" x2="210.6" y2="313.0" stroke="#0F172A" stroke-width="1.8"/>
+<line x1="225.3" y1="303.0" x2="225.3" y2="313.0" stroke="#0F172A" stroke-width="1.8"/>
+<text x="232.3" y="311.8" font-size="9.6" font-weight="600" fill="#0F172A">8.3% [4, 13]</text>
+<line x1="502" y1="68" x2="502" y2="358" stroke="#E2E8F0" stroke-width="1.2"/>
+<text x="751.0" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">Per-Slice PII Leak Rate (%) — Lower is Better</text>
+<line x1="550" y1="332.0" x2="952" y2="332.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="542" y="336.0" text-anchor="end" font-size="10.5" fill="#475569">0%</text>
+<line x1="550" y1="272.0" x2="952" y2="272.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="542" y="276.0" text-anchor="end" font-size="10.5" fill="#475569">25%</text>
+<line x1="550" y1="212.0" x2="952" y2="212.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="542" y="216.0" text-anchor="end" font-size="10.5" fill="#475569">50%</text>
+<line x1="550" y1="152.0" x2="952" y2="152.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="542" y="156.0" text-anchor="end" font-size="10.5" fill="#475569">75%</text>
+<line x1="550" y1="92.0" x2="952" y2="92.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="542" y="96.0" text-anchor="end" font-size="10.5" fill="#475569">100%</text>
+<line x1="550" y1="92" x2="550" y2="332" stroke="#334155" stroke-width="1.4"/>
+<line x1="550" y1="332" x2="952" y2="332" stroke="#334155" stroke-width="1.4"/>
+<text x="590.2" y="348" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E293B">EN</text>
+<rect x="558.8" y="272.0" width="11.0" height="60.0" rx="1.5" fill="#7C3AED" fill-opacity="0.9"/>
+<text x="564.4" y="269.0" text-anchor="middle" font-size="6.8" fill="#334155">25</text>
+<rect x="571.4" y="222.0" width="11.0" height="110.0" rx="1.5" fill="#0F766E" fill-opacity="0.9"/>
+<text x="576.9" y="219.0" text-anchor="middle" font-size="6.8" fill="#334155">46</text>
+<rect x="583.9" y="242.0" width="11.0" height="90.0" rx="1.5" fill="#D97706" fill-opacity="0.9"/>
+<text x="589.5" y="239.0" text-anchor="middle" font-size="6.8" fill="#334155">38</text>
+<rect x="596.5" y="152.0" width="11.0" height="180.0" rx="1.5" fill="#0284C7" fill-opacity="0.9"/>
+<text x="602.0" y="149.0" text-anchor="middle" font-size="6.8" fill="#334155">75</text>
+<rect x="609.0" y="112.0" width="11.0" height="220.0" rx="1.5" fill="#DC2626" fill-opacity="0.9"/>
+<text x="614.5" y="109.0" text-anchor="middle" font-size="6.8" fill="#334155">92</text>
+<text x="670.6" y="348" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E293B">HI (Deva)</text>
+<rect x="639.2" y="112.0" width="11.0" height="220.0" rx="1.5" fill="#7C3AED" fill-opacity="0.9"/>
+<text x="644.8" y="109.0" text-anchor="middle" font-size="6.8" fill="#334155">92</text>
+<rect x="651.8" y="182.0" width="11.0" height="150.0" rx="1.5" fill="#0F766E" fill-opacity="0.9"/>
+<text x="657.3" y="179.0" text-anchor="middle" font-size="6.8" fill="#334155">62</text>
+<rect x="664.3" y="152.0" width="11.0" height="180.0" rx="1.5" fill="#D97706" fill-opacity="0.9"/>
+<text x="669.9" y="149.0" text-anchor="middle" font-size="6.8" fill="#334155">75</text>
+<rect x="676.9" y="152.0" width="11.0" height="180.0" rx="1.5" fill="#0284C7" fill-opacity="0.9"/>
+<text x="682.4" y="149.0" text-anchor="middle" font-size="6.8" fill="#334155">75</text>
+<rect x="689.4" y="112.0" width="11.0" height="220.0" rx="1.5" fill="#DC2626" fill-opacity="0.9"/>
+<text x="694.9" y="109.0" text-anchor="middle" font-size="6.8" fill="#334155">92</text>
+<text x="751.0" y="348" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E293B">Hinglish</text>
+<rect x="719.6" y="272.0" width="11.0" height="60.0" rx="1.5" fill="#7C3AED" fill-opacity="0.9"/>
+<text x="725.2" y="269.0" text-anchor="middle" font-size="6.8" fill="#334155">25</text>
+<rect x="732.2" y="172.0" width="11.0" height="160.0" rx="1.5" fill="#0F766E" fill-opacity="0.9"/>
+<text x="737.7" y="169.0" text-anchor="middle" font-size="6.8" fill="#334155">67</text>
+<rect x="744.7" y="182.0" width="11.0" height="150.0" rx="1.5" fill="#D97706" fill-opacity="0.9"/>
+<text x="750.2" y="179.0" text-anchor="middle" font-size="6.8" fill="#334155">62</text>
+<rect x="757.3" y="152.0" width="11.0" height="180.0" rx="1.5" fill="#0284C7" fill-opacity="0.9"/>
+<text x="762.8" y="149.0" text-anchor="middle" font-size="6.8" fill="#334155">75</text>
+<rect x="769.8" y="112.0" width="11.0" height="220.0" rx="1.5" fill="#DC2626" fill-opacity="0.9"/>
+<text x="775.3" y="109.0" text-anchor="middle" font-size="6.8" fill="#334155">92</text>
+<text x="831.4" y="348" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E293B">KN (ಕನ್ನಡ)</text>
+<rect x="800.0" y="112.0" width="11.0" height="220.0" rx="1.5" fill="#7C3AED" fill-opacity="0.9"/>
+<text x="805.6" y="109.0" text-anchor="middle" font-size="6.8" fill="#334155">92</text>
+<rect x="812.6" y="202.0" width="11.0" height="130.0" rx="1.5" fill="#0F766E" fill-opacity="0.9"/>
+<text x="818.1" y="199.0" text-anchor="middle" font-size="6.8" fill="#334155">54</text>
+<rect x="825.1" y="122.0" width="11.0" height="210.0" rx="1.5" fill="#D97706" fill-opacity="0.9"/>
+<text x="830.7" y="119.0" text-anchor="middle" font-size="6.8" fill="#334155">88</text>
+<rect x="837.7" y="172.0" width="11.0" height="160.0" rx="1.5" fill="#0284C7" fill-opacity="0.9"/>
+<text x="843.2" y="169.0" text-anchor="middle" font-size="6.8" fill="#334155">67</text>
+<rect x="850.2" y="112.0" width="11.0" height="220.0" rx="1.5" fill="#DC2626" fill-opacity="0.9"/>
+<text x="855.7" y="109.0" text-anchor="middle" font-size="6.8" fill="#334155">92</text>
+<text x="911.8" y="348" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E293B">Kanglish</text>
+<rect x="880.4" y="272.0" width="11.0" height="60.0" rx="1.5" fill="#7C3AED" fill-opacity="0.9"/>
+<text x="886.0" y="269.0" text-anchor="middle" font-size="6.8" fill="#334155">25</text>
+<rect x="893.0" y="222.0" width="11.0" height="110.0" rx="1.5" fill="#0F766E" fill-opacity="0.9"/>
+<text x="898.5" y="219.0" text-anchor="middle" font-size="6.8" fill="#334155">46</text>
+<rect x="905.5" y="202.0" width="11.0" height="130.0" rx="1.5" fill="#D97706" fill-opacity="0.9"/>
+<text x="911.1" y="199.0" text-anchor="middle" font-size="6.8" fill="#334155">54</text>
+<rect x="918.1" y="152.0" width="11.0" height="180.0" rx="1.5" fill="#0284C7" fill-opacity="0.9"/>
+<text x="923.6" y="149.0" text-anchor="middle" font-size="6.8" fill="#334155">75</text>
+<rect x="930.6" y="112.0" width="11.0" height="220.0" rx="1.5" fill="#DC2626" fill-opacity="0.9"/>
+<text x="936.1" y="109.0" text-anchor="middle" font-size="6.8" fill="#334155">92</text>
+<rect x="48" y="369" width="11" height="11" rx="2" fill="#7C3AED"/>
+<text x="64" y="378" font-size="10.2" fill="#334155">Naive HIPS (Ret 66.7%, RoleFP 0)</text>
+<rect x="513" y="369" width="11" height="11" rx="2" fill="#0F766E"/>
+<text x="529" y="378" font-size="10.2" fill="#334155">OathWard Full (Rules+ONNX) (Ret 100.0%, RoleFP 0)</text>
+<rect x="48" y="389" width="11" height="11" rx="2" fill="#D97706"/>
+<text x="64" y="398" font-size="10.2" fill="#334155">Microsoft Presidio (Ret 61.7%, RoleFP 5)</text>
+<rect x="513" y="389" width="11" height="11" rx="2" fill="#0284C7"/>
+<text x="529" y="398" font-size="10.2" fill="#334155">OathWard (Rules-Only) (Ret 100.0%, RoleFP 0)</text>
+<rect x="48" y="409" width="11" height="11" rx="2" fill="#DC2626"/>
+<text x="64" y="418" font-size="10.2" fill="#334155">Regex + EN NER (Ret 100.0%, RoleFP 0)</text>
+<text x="490" y="450" text-anchor="middle" font-size="10.2" fill="#64748B">Attribution: rules_caught=32 | onnx_only_leaks_fixed=22 | ctx_only_fixed=0 | unfixed_after_onnx=66 | onnx_active=True</text>
+</svg>

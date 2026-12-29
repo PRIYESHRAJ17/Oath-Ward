@@ -1,0 +1,30 @@
+# Local datasets & runtime artifacts
+kit/
+kit_old_crlf/
+data_gen/
+my_output/
+out/
+outputs/
+tmp/
+.tmp*/
+.api_runs/
+*.tmp
+frontend/uploads/
+
+# Secrets & local environment
+.env
+*.secret
+*.key
+
+# Python / Node / IDE
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+models/
+requirements-oathward.txt.bak

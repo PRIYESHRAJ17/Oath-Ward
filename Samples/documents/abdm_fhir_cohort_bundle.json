@@ -1,0 +1,619 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "total": 24,
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:demo-patient-001",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-001",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2001-3001-4001"
+          }
+        ],
+        "name": [
+          {
+            "text": "Raghavendra Rao"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1980-03-09",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845010137"
+          }
+        ],
+        "address": [
+          {
+            "city": "Mysuru",
+            "state": "Karnataka"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-001",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-001",
+        "subject": {
+          "reference": "Patient/pat-001"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "A90",
+              "display": "Dengue Fever"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-patient-002",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-002",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2002-3002-4002"
+          }
+        ],
+        "name": [
+          {
+            "text": "बसवराज गौड़ा"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1974-03-22",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845010274"
+          }
+        ],
+        "address": [
+          {
+            "city": "Lucknow",
+            "state": "Uttar Pradesh"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-002",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-002",
+        "subject": {
+          "reference": "Patient/pat-002"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "E11.9",
+              "display": "Type 2 Diabetes"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-patient-003",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-003",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2003-3003-4003"
+          }
+        ],
+        "name": [
+          {
+            "text": "ಬಸವರಾಜು ಗೌಡ"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1977-08-21",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845010411"
+          }
+        ],
+        "address": [
+          {
+            "city": "Bengaluru",
+            "state": "Karnataka"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-003",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-003",
+        "subject": {
+          "reference": "Patient/pat-003"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "I10",
+              "display": "Essential Hypertension"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-patient-004",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-004",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2004-3004-4004"
+          }
+        ],
+        "name": [
+          {
+            "text": "Kavitha Shetty"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1988-02-14",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845010548"
+          }
+        ],
+        "address": [
+          {
+            "city": "Mysuru",
+            "state": "Karnataka"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-004",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-004",
+        "subject": {
+          "reference": "Patient/pat-004"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "B50.9",
+              "display": "Malaria"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-patient-005",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-005",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2005-3005-4005"
+          }
+        ],
+        "name": [
+          {
+            "text": "सुनीता देवी"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1985-12-12",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845010685"
+          }
+        ],
+        "address": [
+          {
+            "city": "Hardoi",
+            "state": "Uttar Pradesh"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-005",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-005",
+        "subject": {
+          "reference": "Patient/pat-005"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "A15.0",
+              "display": "Pulmonary Tuberculosis"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-patient-006",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-006",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2006-3006-4006"
+          }
+        ],
+        "name": [
+          {
+            "text": "Arjun Menon"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1969-06-17",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845010822"
+          }
+        ],
+        "address": [
+          {
+            "city": "Mumbai",
+            "state": "Maharashtra"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-006",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-006",
+        "subject": {
+          "reference": "Patient/pat-006"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "E11.9",
+              "display": "Type 2 Diabetes"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-patient-007",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-007",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2007-3007-4007"
+          }
+        ],
+        "name": [
+          {
+            "text": "Meera Nair"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1992-06-07",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845010959"
+          }
+        ],
+        "address": [
+          {
+            "city": "Bengaluru",
+            "state": "Karnataka"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-007",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-007",
+        "subject": {
+          "reference": "Patient/pat-007"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "J45.9",
+              "display": "Asthma"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-patient-008",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-008",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2008-3008-4008"
+          }
+        ],
+        "name": [
+          {
+            "text": "Suresh Kumar"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1982-11-24",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845011096"
+          }
+        ],
+        "address": [
+          {
+            "city": "Sitapur",
+            "state": "Uttar Pradesh"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-008",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-008",
+        "subject": {
+          "reference": "Patient/pat-008"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "A01.0",
+              "display": "Typhoid Fever"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-patient-009",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-009",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2009-3009-4009"
+          }
+        ],
+        "name": [
+          {
+            "text": "Manjunath Hegde"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1965-10-13",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845011233"
+          }
+        ],
+        "address": [
+          {
+            "city": "Mandya",
+            "state": "Karnataka"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-009",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-009",
+        "subject": {
+          "reference": "Patient/pat-009"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "D57.1",
+              "display": "Sickle Cell Disease"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-patient-010",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-010",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2010-3010-4010"
+          }
+        ],
+        "name": [
+          {
+            "text": "Ananya Deshmukh"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1997-04-01",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845011370"
+          }
+        ],
+        "address": [
+          {
+            "city": "Mumbai",
+            "state": "Maharashtra"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-010",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-010",
+        "subject": {
+          "reference": "Patient/pat-010"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "A90",
+              "display": "Dengue Fever"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-patient-011",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-011",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2011-3011-4011"
+          }
+        ],
+        "name": [
+          {
+            "text": "ವಿಜಯ್ ಕುಮಾರ್"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1972-05-02",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845011507"
+          }
+        ],
+        "address": [
+          {
+            "city": "Udupi",
+            "state": "Karnataka"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-011",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-011",
+        "subject": {
+          "reference": "Patient/pat-011"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "E11.9",
+              "display": "Type 2 Diabetes"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-patient-012",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-012",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "14-2012-3012-4012"
+          }
+        ],
+        "name": [
+          {
+            "text": "अरविंद शर्मा"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1963-07-09",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "9845011644"
+          }
+        ],
+        "address": [
+          {
+            "city": "Lucknow",
+            "state": "Uttar Pradesh"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:demo-cond-012",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-012",
+        "subject": {
+          "reference": "Patient/pat-012"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10",
+              "code": "I10",
+              "display": "Essential Hypertension"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

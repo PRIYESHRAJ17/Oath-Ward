@@ -1,0 +1,247 @@
+{
+  "scenario": "3-Hospital Trilingual Federated Outbreak Surveillance + Rogue +50,000 Poisoning Defense",
+  "hospitals": {
+    "Bengaluru_Victoria_KN": {
+      "language": "kn",
+      "state": "Karnataka",
+      "district": "Bengaluru",
+      "dengue_respiratory_acute_counts": [
+        18,
+        9,
+        5
+      ],
+      "patients": [
+        {
+          "name": "ಬಸವರಾಜು ಗೌಡ",
+          "sex": "M",
+          "dob": "1980-04-10"
+        },
+        {
+          "name": "ಕವಿತಾ ಶೆಟ್ಟಿ",
+          "sex": "F",
+          "dob": "1988-09-14"
+        }
+      ]
+    },
+    "Lucknow_KGMU_HI": {
+      "language": "hi",
+      "state": "Uttar Pradesh",
+      "district": "Lucknow",
+      "dengue_respiratory_acute_counts": [
+        14,
+        11,
+        4
+      ],
+      "patients": [
+        {
+          "name": "बसवराज गौड़ा",
+          "sex": "M",
+          "dob": "1980-04-10"
+        },
+        {
+          "name": "सुनीता देवी",
+          "sex": "F",
+          "dob": "1985-03-21"
+        }
+      ]
+    },
+    "Mumbai_KEM_EN": {
+      "language": "en",
+      "state": "Maharashtra",
+      "district": "Mumbai",
+      "dengue_respiratory_acute_counts": [
+        16,
+        7,
+        6
+      ],
+      "patients": [
+        {
+          "name": "Basavaraj Gowda",
+          "sex": "M",
+          "dob": "1980-04-10"
+        },
+        {
+          "name": "Arjun Menon",
+          "sex": "M",
+          "dob": "1969-11-02"
+        }
+      ]
+    },
+    "Rogue_Poison_Clinic": {
+      "malicious_poison_value": 50000,
+      "attempted_counts": [
+        50001,
+        0,
+        0
+      ],
+      "expected_disposition": "REJECTED_BY_PRIO3_VDAF_ZERO_KNOWLEDGE_PROOF"
+    }
+  },
+  "federated_run_request": {
+    "hospital_a": [
+      {
+        "name": "Basavaraj Gowda",
+        "sex": "M",
+        "dob": "1980-04-10"
+      }
+    ],
+    "hospital_b": [
+      {
+        "name": "ಬಸವರಾಜು ಗೌಡ",
+        "sex": "M",
+        "dob": "1980-04-10"
+      }
+    ],
+    "hospital_submissions": [
+      {
+        "hospital_id": "Bengaluru_Victoria_KN",
+        "counts": [
+          18,
+          9,
+          5
+        ]
+      },
+      {
+        "hospital_id": "Lucknow_KGMU_HI",
+        "counts": [
+          14,
+          11,
+          4
+        ]
+      },
+      {
+        "hospital_id": "Mumbai_KEM_EN",
+        "counts": [
+          16,
+          7,
+          6
+        ]
+      },
+      {
+        "hospital_id": "Rogue_Poison_Clinic",
+        "counts": [
+          1,
+          0,
+          0
+        ],
+        "malicious_poison_value": 50000
+      }
+    ],
+    "include_byzantine_rogue": true,
+    "state": "Karnataka",
+    "district": "Bengaluru",
+    "syndrome": "A90 (Dengue)",
+    "dp_epsilon": 1.5,
+    "daily_counts": [
+      4,
+      5,
+      6,
+      5,
+      4,
+      5,
+      6,
+      5,
+      4,
+      6,
+      5,
+      5,
+      6,
+      4,
+      5,
+      29,
+      38,
+      48
+    ],
+    "weekly_counts": [
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11,
+      12,
+      13,
+      56
+    ]
+  },
+  "disease_x_request": {
+    "symptom_names": [
+      "fever",
+      "hemorrhagic_rash",
+      "neuro_confusion",
+      "acute_renal",
+      "hypoxia",
+      "thrombocytopenia"
+    ],
+    "current_hospital_vectors": {
+      "Bengaluru_Victoria_KN": [
+        16.2,
+        12.8,
+        9.4,
+        8.1,
+        6.7,
+        9.2
+      ],
+      "Lucknow_KGMU_HI": [
+        15.4,
+        11.9,
+        8.9,
+        7.8,
+        6.2,
+        8.7
+      ],
+      "Mumbai_KEM_EN": [
+        10.1,
+        4.1,
+        2.0,
+        0.3,
+        0.2,
+        0.5
+      ]
+    }
+  },
+  "amr_pvpi_request": {
+    "dp_epsilon": 1.5,
+    "hospital_antibiograms": {
+      "Bengaluru_Victoria_KN": [
+        {
+          "pathogen": "Klebsiella pneumoniae",
+          "antibiotic": "Meropenem",
+          "resistant_isolates": 34,
+          "tested_isolates": 55
+        }
+      ],
+      "Lucknow_KGMU_HI": [
+        {
+          "pathogen": "Klebsiella pneumoniae",
+          "antibiotic": "Meropenem",
+          "resistant_isolates": 29,
+          "tested_isolates": 50
+        }
+      ],
+      "Mumbai_KEM_EN": [
+        {
+          "pathogen": "Klebsiella pneumoniae",
+          "antibiotic": "Meropenem",
+          "resistant_isolates": 31,
+          "tested_isolates": 52
+        }
+      ]
+    },
+    "drug_event_table": [
+      {
+        "drug": "Drug-X-Beta",
+        "adverse_event": "Hepatotoxicity",
+        "a": 26,
+        "b": 118,
+        "c": 14,
+        "d": 1820
+      }
+    ]
+  }
+}

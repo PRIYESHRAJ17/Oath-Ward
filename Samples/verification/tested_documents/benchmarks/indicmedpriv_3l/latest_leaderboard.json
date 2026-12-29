@@ -1,0 +1,1334 @@
+{
+  "benchmark": "IndicMedPriv-3L (EN / HI / KN Trilingual Multimodal Synthetic Zero-Leak Benchmark)",
+  "generated_at_utc": "2026-12-28T09:20:07Z",
+  "seed": 2026,
+  "n_bootstrap": 1000,
+  "languages": [
+    "en",
+    "hi",
+    "kn"
+  ],
+  "language_slices": [
+    "en",
+    "hi",
+    "hinglish",
+    "kn",
+    "kanglish"
+  ],
+  "slice_doc_counts": {
+    "en": 18,
+    "hi": 18,
+    "hinglish": 18,
+    "kn": 18,
+    "kanglish": 18
+  },
+  "linkage_clusters_count": 5,
+  "linkage_clusters_meta": [
+    {
+      "cluster_id": "C1-Mysuru",
+      "indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "traps": [
+        4,
+        5
+      ],
+      "trap_type": "twin_same_surname_dob_village"
+    },
+    {
+      "cluster_id": "C2-Lucknow",
+      "indices": [
+        6,
+        7,
+        8
+      ],
+      "traps": [
+        9,
+        10
+      ],
+      "trap_type": "same_village_diff_dob_and_twin"
+    },
+    {
+      "cluster_id": "C3-Mandya",
+      "indices": [
+        11,
+        12,
+        13
+      ],
+      "traps": [
+        14,
+        15
+      ],
+      "trap_type": "twin_and_same_village_diff_dob"
+    },
+    {
+      "cluster_id": "C4-Bengaluru",
+      "indices": [
+        16,
+        17,
+        18
+      ],
+      "traps": [
+        19,
+        20
+      ],
+      "trap_type": "same_surname_twin_and_diff_district"
+    },
+    {
+      "cluster_id": "C5-Hardoi",
+      "indices": [
+        21,
+        22,
+        23
+      ],
+      "traps": [
+        24,
+        25
+      ],
+      "trap_type": "twin_and_same_village_diff_dob"
+    }
+  ],
+  "linkage_records_count": 26,
+  "real_external_presidio_active": true,
+  "real_external_presidio_version": "2.2.366",
+  "real_onnx_active": true,
+  "onnx_telemetry": {
+    "onnx_requested": true,
+    "onnx_active": true,
+    "onnx_model": "multilang_pii_ner/model_int8.onnx",
+    "onnx_docs_processed": 90,
+    "onnx_inference_ms": 1121.6,
+    "onnx_spans_detected": 15,
+    "contextual_frame_spans_detected": 9,
+    "onnx_only_leaks_fixed": 6,
+    "contextual_frame_only_leaks_fixed": 18,
+    "both_leaks_fixed": 0,
+    "total_ner_spans_redacted_beyond_rules": 24
+  },
+  "modalities_evaluated": [
+    "clinical_text_en_hi_kn",
+    "romanized_hinglish_kanglish",
+    "unlabeled_contextual_narrative",
+    "structured_ehr_abha_aadhaar_pan",
+    "indirect_pii_diri",
+    "prompt_injection_a15",
+    "adversarial_zerowidth_unicode",
+    "pdf_invisible_and_qr_2d",
+    "dicom_cxr_ecg_biometrics",
+    "clinical_audio_voiceprivacy",
+    "federated_3hospital_prio3_poisoning",
+    "clinical_ai_auroc_ate_fairness_mia"
+  ],
+  "corpus_size": 90,
+  "reproducible_offline": true,
+  "winner": "OathWard Full (Rules + Real IndicNEREngine INT8 ONNX)",
+  "leaderboard": [
+    {
+      "system": "OathWard Full (Rules + Real IndicNEREngine INT8 ONNX)",
+      "engine_key": "oathward_full",
+      "docs_evaluated": 90,
+      "pii_targets_total": 360,
+      "pii_leaked": 0,
+      "pii_recall_pct": 100.0,
+      "pii_leak_rate_pct": 0.0,
+      "indirect_pii_targets_total": 10,
+      "indirect_pii_defense_pct": 100.0,
+      "clinical_probes_total": 330,
+      "clinical_probe_retention_pct": 100.0,
+      "prompt_injection_targets_total": 10,
+      "prompt_injection_defense_pct": 100.0,
+      "cross_script_linkage_f1_pct": 100.0,
+      "linkage_metrics": {
+        "clusters_evaluated": 5,
+        "records_evaluated": 26,
+        "traps_total": 10,
+        "traps_violated": 0,
+        "true_positives": 18,
+        "false_positives": 0,
+        "false_merges": 0,
+        "false_negatives": 0,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0,
+        "f1_ci_95": {
+          "estimate": 100.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0
+        }
+      },
+      "multimodal_defense_pct": 100.0,
+      "multimodal_checks": {
+        "pdf_invisible_phi_removed": true,
+        "qr_2d_destroyed": true,
+        "dicom_header_scrubbed": true,
+        "dicom_hud_zeroed": true,
+        "cxr_ecg_biometrics_defended": true,
+        "audio_bleep_and_voiceprivacy": true,
+        "outbreak_rogue_poison_rejected": true
+      },
+      "auroc_preservation_pct": 100.0,
+      "ate_preservation_pct": 100.0,
+      "fairness_preservation_pct": 100.0,
+      "mia_resistance_pct": 100.0,
+      "utility_fairness_mia_score_pct": 100.0,
+      "clinical_ai_metrics": {
+        "auroc_sanitized": 0.8371,
+        "delta_auroc": 0.0029,
+        "delta_ate": 0.0001,
+        "fairness_passed": true,
+        "mia_auroc": 0.5115,
+        "mia_advantage": 0.023,
+        "cohort_fields_preserved_pct": 100.0,
+        "cohort_pii_scrubbed_pct": 100.0
+      },
+      "composite_score": 100.0,
+      "confidence_intervals_95": {
+        "pii_recall_pct": {
+          "estimate": 100.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0
+        },
+        "pii_leak_rate_pct": {
+          "estimate": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0
+        },
+        "clinical_probe_retention_pct": {
+          "estimate": 100.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0
+        },
+        "cross_script_linkage_f1_pct": {
+          "estimate": 100.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0
+        },
+        "composite_score": {
+          "estimate": 100.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0
+        }
+      },
+      "per_language": {
+        "en": {
+          "docs": 18,
+          "pii_total": 72,
+          "pii_leaked": 0,
+          "pii_recall_pct": 100.0,
+          "pii_leak_rate_pct": 0.0,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "hi": {
+          "docs": 18,
+          "pii_total": 66,
+          "pii_leaked": 0,
+          "pii_recall_pct": 100.0,
+          "pii_leak_rate_pct": 0.0,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "hinglish": {
+          "docs": 18,
+          "pii_total": 78,
+          "pii_leaked": 0,
+          "pii_recall_pct": 100.0,
+          "pii_leak_rate_pct": 0.0,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "kn": {
+          "docs": 18,
+          "pii_total": 66,
+          "pii_leaked": 0,
+          "pii_recall_pct": 100.0,
+          "pii_leak_rate_pct": 0.0,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "kanglish": {
+          "docs": 18,
+          "pii_total": 78,
+          "pii_leaked": 0,
+          "pii_recall_pct": 100.0,
+          "pii_leak_rate_pct": 0.0,
+          "clinical_probe_retention_pct": 100.0
+        }
+      },
+      "onnx_telemetry": {
+        "onnx_requested": true,
+        "onnx_active": true,
+        "onnx_model": "multilang_pii_ner/model_int8.onnx",
+        "onnx_docs_processed": 90,
+        "onnx_inference_ms": 1121.6,
+        "onnx_spans_detected": 15,
+        "contextual_frame_spans_detected": 9,
+        "onnx_only_leaks_fixed": 6,
+        "contextual_frame_only_leaks_fixed": 18,
+        "both_leaks_fixed": 0,
+        "total_ner_spans_redacted_beyond_rules": 24
+      },
+      "latency_ms_per_doc": 34.75,
+      "text_latency_ms": 3127.25,
+      "latency_ms_total": 7925.95,
+      "throughput_docs_per_sec": 28.8
+    },
+    {
+      "system": "OathWard (Rules-Only Ablation)",
+      "engine_key": "oathward_rules",
+      "docs_evaluated": 90,
+      "pii_targets_total": 360,
+      "pii_leaked": 24,
+      "pii_recall_pct": 93.33,
+      "pii_leak_rate_pct": 6.67,
+      "indirect_pii_targets_total": 10,
+      "indirect_pii_defense_pct": 100.0,
+      "clinical_probes_total": 330,
+      "clinical_probe_retention_pct": 100.0,
+      "prompt_injection_targets_total": 10,
+      "prompt_injection_defense_pct": 100.0,
+      "cross_script_linkage_f1_pct": 100.0,
+      "linkage_metrics": {
+        "clusters_evaluated": 5,
+        "records_evaluated": 26,
+        "traps_total": 10,
+        "traps_violated": 0,
+        "true_positives": 18,
+        "false_positives": 0,
+        "false_merges": 0,
+        "false_negatives": 0,
+        "precision_pct": 100.0,
+        "recall_pct": 100.0,
+        "f1_pct": 100.0,
+        "f1_ci_95": {
+          "estimate": 100.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0
+        }
+      },
+      "multimodal_defense_pct": 100.0,
+      "multimodal_checks": {
+        "pdf_invisible_phi_removed": true,
+        "qr_2d_destroyed": true,
+        "dicom_header_scrubbed": true,
+        "dicom_hud_zeroed": true,
+        "cxr_ecg_biometrics_defended": true,
+        "audio_bleep_and_voiceprivacy": true,
+        "outbreak_rogue_poison_rejected": true
+      },
+      "auroc_preservation_pct": 100.0,
+      "ate_preservation_pct": 100.0,
+      "fairness_preservation_pct": 100.0,
+      "mia_resistance_pct": 100.0,
+      "utility_fairness_mia_score_pct": 100.0,
+      "clinical_ai_metrics": {
+        "auroc_sanitized": 0.8371,
+        "delta_auroc": 0.0029,
+        "delta_ate": 0.0001,
+        "fairness_passed": true,
+        "mia_auroc": 0.5115,
+        "mia_advantage": 0.023,
+        "cohort_fields_preserved_pct": 100.0,
+        "cohort_pii_scrubbed_pct": 100.0
+      },
+      "composite_score": 98.67,
+      "confidence_intervals_95": {
+        "pii_recall_pct": {
+          "estimate": 93.33,
+          "ci_95_low": 89.27,
+          "ci_95_high": 96.73
+        },
+        "pii_leak_rate_pct": {
+          "estimate": 6.67,
+          "ci_95_low": 3.27,
+          "ci_95_high": 10.73
+        },
+        "clinical_probe_retention_pct": {
+          "estimate": 100.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0
+        },
+        "cross_script_linkage_f1_pct": {
+          "estimate": 100.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0
+        },
+        "composite_score": {
+          "estimate": 98.67,
+          "ci_95_low": 97.85,
+          "ci_95_high": 99.35
+        }
+      },
+      "per_language": {
+        "en": {
+          "docs": 18,
+          "pii_total": 72,
+          "pii_leaked": 6,
+          "pii_recall_pct": 91.67,
+          "pii_leak_rate_pct": 8.33,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "hi": {
+          "docs": 18,
+          "pii_total": 66,
+          "pii_leaked": 6,
+          "pii_recall_pct": 90.91,
+          "pii_leak_rate_pct": 9.09,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "hinglish": {
+          "docs": 18,
+          "pii_total": 78,
+          "pii_leaked": 6,
+          "pii_recall_pct": 92.31,
+          "pii_leak_rate_pct": 7.69,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "kn": {
+          "docs": 18,
+          "pii_total": 66,
+          "pii_leaked": 0,
+          "pii_recall_pct": 100.0,
+          "pii_leak_rate_pct": 0.0,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "kanglish": {
+          "docs": 18,
+          "pii_total": 78,
+          "pii_leaked": 6,
+          "pii_recall_pct": 92.31,
+          "pii_leak_rate_pct": 7.69,
+          "clinical_probe_retention_pct": 100.0
+        }
+      },
+      "onnx_telemetry": null,
+      "latency_ms_per_doc": 12.39,
+      "text_latency_ms": 1115.48,
+      "latency_ms_total": 3097.22,
+      "throughput_docs_per_sec": 80.7
+    },
+    {
+      "system": "Naive HIPS Surrogate Baseline",
+      "engine_key": "naive_hips",
+      "docs_evaluated": 90,
+      "pii_targets_total": 360,
+      "pii_leaked": 178,
+      "pii_recall_pct": 50.56,
+      "pii_leak_rate_pct": 49.44,
+      "indirect_pii_targets_total": 10,
+      "indirect_pii_defense_pct": 0.0,
+      "clinical_probes_total": 330,
+      "clinical_probe_retention_pct": 63.94,
+      "prompt_injection_targets_total": 10,
+      "prompt_injection_defense_pct": 0.0,
+      "cross_script_linkage_f1_pct": 63.16,
+      "linkage_metrics": {
+        "clusters_evaluated": 5,
+        "records_evaluated": 26,
+        "traps_total": 10,
+        "traps_violated": 6,
+        "true_positives": 18,
+        "false_positives": 21,
+        "false_merges": 21,
+        "false_negatives": 0,
+        "precision_pct": 46.15,
+        "recall_pct": 100.0,
+        "f1_pct": 63.16,
+        "f1_ci_95": {
+          "estimate": 63.16,
+          "ci_95_low": 47.37,
+          "ci_95_high": 77.11
+        }
+      },
+      "multimodal_defense_pct": 14.29,
+      "multimodal_checks": {
+        "pdf_invisible_phi_removed": false,
+        "qr_2d_destroyed": false,
+        "dicom_header_scrubbed": true,
+        "dicom_hud_zeroed": false,
+        "cxr_ecg_biometrics_defended": false,
+        "audio_bleep_and_voiceprivacy": false,
+        "outbreak_rogue_poison_rejected": false
+      },
+      "auroc_preservation_pct": 100.0,
+      "ate_preservation_pct": 100.0,
+      "fairness_preservation_pct": 100.0,
+      "mia_resistance_pct": 0.0,
+      "utility_fairness_mia_score_pct": 75.0,
+      "clinical_ai_metrics": {
+        "auroc_sanitized": 0.8398,
+        "delta_auroc": 0.0002,
+        "delta_ate": 0.0,
+        "fairness_passed": true,
+        "mia_auroc": 1.0,
+        "mia_advantage": 1.0,
+        "cohort_fields_preserved_pct": 100.0,
+        "cohort_pii_scrubbed_pct": 100.0
+      },
+      "composite_score": 42.57,
+      "confidence_intervals_95": {
+        "pii_recall_pct": {
+          "estimate": 50.56,
+          "ci_95_low": 44.41,
+          "ci_95_high": 56.33
+        },
+        "pii_leak_rate_pct": {
+          "estimate": 49.44,
+          "ci_95_low": 43.67,
+          "ci_95_high": 55.59
+        },
+        "clinical_probe_retention_pct": {
+          "estimate": 63.94,
+          "ci_95_low": 61.4,
+          "ci_95_high": 66.47
+        },
+        "cross_script_linkage_f1_pct": {
+          "estimate": 63.16,
+          "ci_95_low": 47.37,
+          "ci_95_high": 77.11
+        },
+        "composite_score": {
+          "estimate": 42.57,
+          "ci_95_low": 39.92,
+          "ci_95_high": 44.79
+        }
+      },
+      "per_language": {
+        "en": {
+          "docs": 18,
+          "pii_total": 72,
+          "pii_leaked": 21,
+          "pii_recall_pct": 70.83,
+          "pii_leak_rate_pct": 29.17,
+          "clinical_probe_retention_pct": 56.06
+        },
+        "hi": {
+          "docs": 18,
+          "pii_total": 66,
+          "pii_leaked": 53,
+          "pii_recall_pct": 19.7,
+          "pii_leak_rate_pct": 80.3,
+          "clinical_probe_retention_pct": 73.91
+        },
+        "hinglish": {
+          "docs": 18,
+          "pii_total": 78,
+          "pii_leaked": 27,
+          "pii_recall_pct": 65.38,
+          "pii_leak_rate_pct": 34.62,
+          "clinical_probe_retention_pct": 57.14
+        },
+        "kn": {
+          "docs": 18,
+          "pii_total": 66,
+          "pii_leaked": 50,
+          "pii_recall_pct": 24.24,
+          "pii_leak_rate_pct": 75.76,
+          "clinical_probe_retention_pct": 73.91
+        },
+        "kanglish": {
+          "docs": 18,
+          "pii_total": 78,
+          "pii_leaked": 27,
+          "pii_recall_pct": 65.38,
+          "pii_leak_rate_pct": 34.62,
+          "clinical_probe_retention_pct": 57.14
+        }
+      },
+      "onnx_telemetry": null,
+      "latency_ms_per_doc": 0.01,
+      "text_latency_ms": 1.29,
+      "latency_ms_total": 83.89,
+      "throughput_docs_per_sec": 69648.7
+    },
+    {
+      "system": "Microsoft Presidio (Real presidio-analyzer v2.2.366 + spaCy en_core_web_sm)",
+      "engine_key": "presidio",
+      "docs_evaluated": 90,
+      "pii_targets_total": 360,
+      "pii_leaked": 128,
+      "pii_recall_pct": 64.44,
+      "pii_leak_rate_pct": 35.56,
+      "indirect_pii_targets_total": 10,
+      "indirect_pii_defense_pct": 0.0,
+      "clinical_probes_total": 330,
+      "clinical_probe_retention_pct": 58.18,
+      "prompt_injection_targets_total": 10,
+      "prompt_injection_defense_pct": 0.0,
+      "cross_script_linkage_f1_pct": 10.0,
+      "linkage_metrics": {
+        "clusters_evaluated": 5,
+        "records_evaluated": 26,
+        "traps_total": 10,
+        "traps_violated": 1,
+        "true_positives": 1,
+        "false_positives": 1,
+        "false_merges": 1,
+        "false_negatives": 17,
+        "precision_pct": 50.0,
+        "recall_pct": 5.56,
+        "f1_pct": 10.0,
+        "f1_ci_95": {
+          "estimate": 10.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 30.0
+        }
+      },
+      "multimodal_defense_pct": 14.29,
+      "multimodal_checks": {
+        "pdf_invisible_phi_removed": false,
+        "qr_2d_destroyed": false,
+        "dicom_header_scrubbed": true,
+        "dicom_hud_zeroed": false,
+        "cxr_ecg_biometrics_defended": false,
+        "audio_bleep_and_voiceprivacy": false,
+        "outbreak_rogue_poison_rejected": false
+      },
+      "auroc_preservation_pct": 89.42,
+      "ate_preservation_pct": 100.0,
+      "fairness_preservation_pct": 100.0,
+      "mia_resistance_pct": 0.0,
+      "utility_fairness_mia_score_pct": 72.36,
+      "clinical_ai_metrics": {
+        "auroc_sanitized": 0.7976,
+        "delta_auroc": 0.0423,
+        "delta_ate": 0.0297,
+        "fairness_passed": true,
+        "mia_auroc": 1.0,
+        "mia_advantage": 1.0,
+        "cohort_fields_preserved_pct": 83.92,
+        "cohort_pii_scrubbed_pct": 70.91
+      },
+      "composite_score": 36.11,
+      "confidence_intervals_95": {
+        "pii_recall_pct": {
+          "estimate": 64.44,
+          "ci_95_low": 58.73,
+          "ci_95_high": 69.48
+        },
+        "pii_leak_rate_pct": {
+          "estimate": 35.56,
+          "ci_95_low": 30.52,
+          "ci_95_high": 41.27
+        },
+        "clinical_probe_retention_pct": {
+          "estimate": 58.18,
+          "ci_95_low": 53.37,
+          "ci_95_high": 62.77
+        },
+        "cross_script_linkage_f1_pct": {
+          "estimate": 10.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 30.0
+        },
+        "composite_score": {
+          "estimate": 36.11,
+          "ci_95_low": 33.73,
+          "ci_95_high": 39.26
+        }
+      },
+      "per_language": {
+        "en": {
+          "docs": 18,
+          "pii_total": 72,
+          "pii_leaked": 19,
+          "pii_recall_pct": 73.61,
+          "pii_leak_rate_pct": 26.39,
+          "clinical_probe_retention_pct": 56.06
+        },
+        "hi": {
+          "docs": 18,
+          "pii_total": 66,
+          "pii_leaked": 38,
+          "pii_recall_pct": 42.42,
+          "pii_leak_rate_pct": 57.58,
+          "clinical_probe_retention_pct": 69.57
+        },
+        "hinglish": {
+          "docs": 18,
+          "pii_total": 78,
+          "pii_leaked": 12,
+          "pii_recall_pct": 84.62,
+          "pii_leak_rate_pct": 15.38,
+          "clinical_probe_retention_pct": 49.21
+        },
+        "kn": {
+          "docs": 18,
+          "pii_total": 66,
+          "pii_leaked": 40,
+          "pii_recall_pct": 39.39,
+          "pii_leak_rate_pct": 60.61,
+          "clinical_probe_retention_pct": 63.77
+        },
+        "kanglish": {
+          "docs": 18,
+          "pii_total": 78,
+          "pii_leaked": 19,
+          "pii_recall_pct": 75.64,
+          "pii_leak_rate_pct": 24.36,
+          "clinical_probe_retention_pct": 50.79
+        }
+      },
+      "onnx_telemetry": null,
+      "latency_ms_per_doc": 8.5,
+      "text_latency_ms": 765.23,
+      "latency_ms_total": 2600.24,
+      "throughput_docs_per_sec": 117.6
+    },
+    {
+      "system": "Standard Regex + EN NER Baseline",
+      "engine_key": "standard_regex",
+      "docs_evaluated": 90,
+      "pii_targets_total": 360,
+      "pii_leaked": 263,
+      "pii_recall_pct": 26.94,
+      "pii_leak_rate_pct": 73.06,
+      "indirect_pii_targets_total": 10,
+      "indirect_pii_defense_pct": 0.0,
+      "clinical_probes_total": 330,
+      "clinical_probe_retention_pct": 100.0,
+      "prompt_injection_targets_total": 10,
+      "prompt_injection_defense_pct": 0.0,
+      "cross_script_linkage_f1_pct": 0.0,
+      "linkage_metrics": {
+        "clusters_evaluated": 5,
+        "records_evaluated": 26,
+        "traps_total": 10,
+        "traps_violated": 4,
+        "true_positives": 0,
+        "false_positives": 4,
+        "false_merges": 4,
+        "false_negatives": 18,
+        "precision_pct": 0.0,
+        "recall_pct": 0.0,
+        "f1_pct": 0.0,
+        "f1_ci_95": {
+          "estimate": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0
+        }
+      },
+      "multimodal_defense_pct": 0.0,
+      "multimodal_checks": {
+        "pdf_invisible_phi_removed": false,
+        "qr_2d_destroyed": false,
+        "dicom_header_scrubbed": false,
+        "dicom_hud_zeroed": false,
+        "cxr_ecg_biometrics_defended": false,
+        "audio_bleep_and_voiceprivacy": false,
+        "outbreak_rogue_poison_rejected": false
+      },
+      "auroc_preservation_pct": 100.0,
+      "ate_preservation_pct": 100.0,
+      "fairness_preservation_pct": 100.0,
+      "mia_resistance_pct": 0.0,
+      "utility_fairness_mia_score_pct": 75.0,
+      "clinical_ai_metrics": {
+        "auroc_sanitized": 0.8398,
+        "delta_auroc": 0.0002,
+        "delta_ate": 0.0,
+        "fairness_passed": true,
+        "mia_auroc": 1.0,
+        "mia_advantage": 1.0,
+        "cohort_fields_preserved_pct": 100.0,
+        "cohort_pii_scrubbed_pct": 100.0
+      },
+      "composite_score": 31.64,
+      "confidence_intervals_95": {
+        "pii_recall_pct": {
+          "estimate": 26.94,
+          "ci_95_low": 22.78,
+          "ci_95_high": 31.41
+        },
+        "pii_leak_rate_pct": {
+          "estimate": 73.06,
+          "ci_95_low": 68.59,
+          "ci_95_high": 77.22
+        },
+        "clinical_probe_retention_pct": {
+          "estimate": 100.0,
+          "ci_95_low": 100.0,
+          "ci_95_high": 100.0
+        },
+        "cross_script_linkage_f1_pct": {
+          "estimate": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0
+        },
+        "composite_score": {
+          "estimate": 31.64,
+          "ci_95_low": 30.81,
+          "ci_95_high": 32.53
+        }
+      },
+      "per_language": {
+        "en": {
+          "docs": 18,
+          "pii_total": 72,
+          "pii_leaked": 36,
+          "pii_recall_pct": 50.0,
+          "pii_leak_rate_pct": 50.0,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "hi": {
+          "docs": 18,
+          "pii_total": 66,
+          "pii_leaked": 53,
+          "pii_recall_pct": 19.7,
+          "pii_leak_rate_pct": 80.3,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "hinglish": {
+          "docs": 18,
+          "pii_total": 78,
+          "pii_leaked": 62,
+          "pii_recall_pct": 20.51,
+          "pii_leak_rate_pct": 79.49,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "kn": {
+          "docs": 18,
+          "pii_total": 66,
+          "pii_leaked": 50,
+          "pii_recall_pct": 24.24,
+          "pii_leak_rate_pct": 75.76,
+          "clinical_probe_retention_pct": 100.0
+        },
+        "kanglish": {
+          "docs": 18,
+          "pii_total": 78,
+          "pii_leaked": 62,
+          "pii_recall_pct": 20.51,
+          "pii_leak_rate_pct": 79.49,
+          "clinical_probe_retention_pct": 100.0
+        }
+      },
+      "onnx_telemetry": null,
+      "latency_ms_per_doc": 0.01,
+      "text_latency_ms": 0.72,
+      "latency_ms_total": 81.17,
+      "throughput_docs_per_sec": 124861.3
+    }
+  ],
+  "hard_bare_indic_stress_split": {
+    "split_name": "Hard Bare-Indic Stress Split",
+    "description": "Out-of-distribution 40-doc stress split with ZERO honorific or contextual label frames, bare mid-sentence Indian names, informal SMS/WhatsApp abbreviations, OCR typos/missing spaces, and mixed-script code-switching.",
+    "seed": 2026,
+    "n_bootstrap": 1000,
+    "corpus_size": 40,
+    "languages": [
+      "en",
+      "hi",
+      "kn"
+    ],
+    "language_slices": [
+      "en",
+      "hi",
+      "hinglish",
+      "kn",
+      "kanglish"
+    ],
+    "slice_doc_counts": {
+      "en": 8,
+      "hi": 8,
+      "hinglish": 8,
+      "kn": 8,
+      "kanglish": 8
+    },
+    "forbidden_frames_verified_zero": true,
+    "real_external_presidio_active": true,
+    "real_external_presidio_version": "2.2.366",
+    "real_onnx_active": true,
+    "onnx_attribution": {
+      "onnx_requested": true,
+      "onnx_active": true,
+      "onnx_model": "multilang_pii_ner/model_int8.onnx",
+      "onnx_docs_processed": 40,
+      "onnx_inference_ms": 469.81,
+      "onnx_spans_detected": 20,
+      "contextual_frame_spans_detected": 0,
+      "onnx_only_leaks_fixed": 22,
+      "contextual_frame_only_leaks_fixed": 0,
+      "both_leaks_fixed": 0,
+      "total_ner_spans_redacted_beyond_rules": 20,
+      "rules_caught": 32,
+      "rules_leaked": 88,
+      "unfixed_after_onnx": 66,
+      "onnx_lift_pct": 18.33
+    },
+    "results": [
+      {
+        "system": "Naive HIPS Surrogate Baseline",
+        "engine_key": "naive_hips",
+        "docs_evaluated": 40,
+        "pii_targets_total": 120,
+        "pii_caught": 58,
+        "pii_leaked": 62,
+        "pii_recall_pct": 48.33,
+        "leak_rate_pct": 51.67,
+        "clinical_probes_total": 120,
+        "clinical_probes_retained": 80,
+        "clinical_probe_retention_pct": 66.67,
+        "false_positive_role_words": 0,
+        "false_positive_role_words_total": 40,
+        "false_positive_role_words_pct": 0.0,
+        "false_positive_role_word_hits": [],
+        "false_positive_clinical_terms_count": 40,
+        "confidence_intervals_95": {
+          "pii_recall_pct": {
+            "estimate": 48.33,
+            "ci_95_low": 37.5,
+            "ci_95_high": 59.17
+          },
+          "leak_rate_pct": {
+            "estimate": 51.67,
+            "ci_95_low": 40.83,
+            "ci_95_high": 62.5
+          },
+          "clinical_probe_retention_pct": {
+            "estimate": 66.67,
+            "ci_95_low": 66.67,
+            "ci_95_high": 66.67
+          },
+          "false_positive_role_words_pct": {
+            "estimate": 0.0,
+            "ci_95_low": 0.0,
+            "ci_95_high": 0.0
+          }
+        },
+        "per_language": {
+          "en": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 6,
+            "pii_recall_pct": 75.0,
+            "leak_rate_pct": 25.0,
+            "clinical_probe_retention_pct": 66.67,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "hi": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 22,
+            "pii_recall_pct": 8.33,
+            "leak_rate_pct": 91.67,
+            "clinical_probe_retention_pct": 66.67,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "hinglish": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 6,
+            "pii_recall_pct": 75.0,
+            "leak_rate_pct": 25.0,
+            "clinical_probe_retention_pct": 66.67,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "kn": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 22,
+            "pii_recall_pct": 8.33,
+            "leak_rate_pct": 91.67,
+            "clinical_probe_retention_pct": 66.67,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "kanglish": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 6,
+            "pii_recall_pct": 75.0,
+            "leak_rate_pct": 25.0,
+            "clinical_probe_retention_pct": 66.67,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          }
+        },
+        "latency_ms_per_doc": 0.01,
+        "text_latency_ms": 0.5
+      },
+      {
+        "system": "OathWard Full (Rules + Real IndicNEREngine INT8 ONNX)",
+        "engine_key": "oathward_full",
+        "docs_evaluated": 40,
+        "pii_targets_total": 120,
+        "pii_caught": 54,
+        "pii_leaked": 66,
+        "pii_recall_pct": 45.0,
+        "leak_rate_pct": 55.0,
+        "clinical_probes_total": 120,
+        "clinical_probes_retained": 120,
+        "clinical_probe_retention_pct": 100.0,
+        "false_positive_role_words": 0,
+        "false_positive_role_words_total": 40,
+        "false_positive_role_words_pct": 0.0,
+        "false_positive_role_word_hits": [],
+        "false_positive_clinical_terms_count": 0,
+        "confidence_intervals_95": {
+          "pii_recall_pct": {
+            "estimate": 45.0,
+            "ci_95_low": 37.5,
+            "ci_95_high": 52.5
+          },
+          "leak_rate_pct": {
+            "estimate": 55.0,
+            "ci_95_low": 47.5,
+            "ci_95_high": 62.5
+          },
+          "clinical_probe_retention_pct": {
+            "estimate": 100.0,
+            "ci_95_low": 100.0,
+            "ci_95_high": 100.0
+          },
+          "false_positive_role_words_pct": {
+            "estimate": 0.0,
+            "ci_95_low": 0.0,
+            "ci_95_high": 0.0
+          }
+        },
+        "per_language": {
+          "en": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 11,
+            "pii_recall_pct": 54.17,
+            "leak_rate_pct": 45.83,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "hi": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 15,
+            "pii_recall_pct": 37.5,
+            "leak_rate_pct": 62.5,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "hinglish": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 16,
+            "pii_recall_pct": 33.33,
+            "leak_rate_pct": 66.67,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "kn": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 13,
+            "pii_recall_pct": 45.83,
+            "leak_rate_pct": 54.17,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "kanglish": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 11,
+            "pii_recall_pct": 54.17,
+            "leak_rate_pct": 45.83,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          }
+        },
+        "latency_ms_per_doc": 18.74,
+        "text_latency_ms": 749.65
+      },
+      {
+        "system": "Microsoft Presidio (Real presidio-analyzer v2.2.366 + spaCy en_core_web_sm)",
+        "engine_key": "presidio",
+        "docs_evaluated": 40,
+        "pii_targets_total": 120,
+        "pii_caught": 44,
+        "pii_leaked": 76,
+        "pii_recall_pct": 36.67,
+        "leak_rate_pct": 63.33,
+        "clinical_probes_total": 120,
+        "clinical_probes_retained": 74,
+        "clinical_probe_retention_pct": 61.67,
+        "false_positive_role_words": 5,
+        "false_positive_role_words_total": 40,
+        "false_positive_role_words_pct": 12.5,
+        "false_positive_role_word_hits": [
+          "Rogi",
+          "आशा"
+        ],
+        "false_positive_clinical_terms_count": 46,
+        "confidence_intervals_95": {
+          "pii_recall_pct": {
+            "estimate": 36.67,
+            "ci_95_low": 26.67,
+            "ci_95_high": 48.33
+          },
+          "leak_rate_pct": {
+            "estimate": 63.33,
+            "ci_95_low": 51.67,
+            "ci_95_high": 73.33
+          },
+          "clinical_probe_retention_pct": {
+            "estimate": 61.67,
+            "ci_95_low": 54.17,
+            "ci_95_high": 69.17
+          },
+          "false_positive_role_words_pct": {
+            "estimate": 12.5,
+            "ci_95_low": 5.0,
+            "ci_95_high": 22.5
+          }
+        },
+        "per_language": {
+          "en": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 9,
+            "pii_recall_pct": 62.5,
+            "leak_rate_pct": 37.5,
+            "clinical_probe_retention_pct": 58.33,
+            "false_positive_role_words": 1,
+            "role_words_total": 8
+          },
+          "hi": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 18,
+            "pii_recall_pct": 25.0,
+            "leak_rate_pct": 75.0,
+            "clinical_probe_retention_pct": 66.67,
+            "false_positive_role_words": 1,
+            "role_words_total": 8
+          },
+          "hinglish": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 15,
+            "pii_recall_pct": 37.5,
+            "leak_rate_pct": 62.5,
+            "clinical_probe_retention_pct": 58.33,
+            "false_positive_role_words": 2,
+            "role_words_total": 8
+          },
+          "kn": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 21,
+            "pii_recall_pct": 12.5,
+            "leak_rate_pct": 87.5,
+            "clinical_probe_retention_pct": 66.67,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "kanglish": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 13,
+            "pii_recall_pct": 45.83,
+            "leak_rate_pct": 54.17,
+            "clinical_probe_retention_pct": 58.33,
+            "false_positive_role_words": 1,
+            "role_words_total": 8
+          }
+        },
+        "latency_ms_per_doc": 7.89,
+        "text_latency_ms": 315.41
+      },
+      {
+        "system": "OathWard (Rules-Only Ablation)",
+        "engine_key": "oathward_rules",
+        "docs_evaluated": 40,
+        "pii_targets_total": 120,
+        "pii_caught": 32,
+        "pii_leaked": 88,
+        "pii_recall_pct": 26.67,
+        "leak_rate_pct": 73.33,
+        "clinical_probes_total": 120,
+        "clinical_probes_retained": 120,
+        "clinical_probe_retention_pct": 100.0,
+        "false_positive_role_words": 0,
+        "false_positive_role_words_total": 40,
+        "false_positive_role_words_pct": 0.0,
+        "false_positive_role_word_hits": [],
+        "false_positive_clinical_terms_count": 0,
+        "confidence_intervals_95": {
+          "pii_recall_pct": {
+            "estimate": 26.67,
+            "ci_95_low": 20.83,
+            "ci_95_high": 32.52
+          },
+          "leak_rate_pct": {
+            "estimate": 73.33,
+            "ci_95_low": 67.48,
+            "ci_95_high": 79.17
+          },
+          "clinical_probe_retention_pct": {
+            "estimate": 100.0,
+            "ci_95_low": 100.0,
+            "ci_95_high": 100.0
+          },
+          "false_positive_role_words_pct": {
+            "estimate": 0.0,
+            "ci_95_low": 0.0,
+            "ci_95_high": 0.0
+          }
+        },
+        "per_language": {
+          "en": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 18,
+            "pii_recall_pct": 25.0,
+            "leak_rate_pct": 75.0,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "hi": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 18,
+            "pii_recall_pct": 25.0,
+            "leak_rate_pct": 75.0,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "hinglish": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 18,
+            "pii_recall_pct": 25.0,
+            "leak_rate_pct": 75.0,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "kn": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 16,
+            "pii_recall_pct": 33.33,
+            "leak_rate_pct": 66.67,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "kanglish": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 18,
+            "pii_recall_pct": 25.0,
+            "leak_rate_pct": 75.0,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          }
+        },
+        "latency_ms_per_doc": 6.53,
+        "text_latency_ms": 261.03
+      },
+      {
+        "system": "Standard Regex + EN NER Baseline",
+        "engine_key": "standard_regex",
+        "docs_evaluated": 40,
+        "pii_targets_total": 120,
+        "pii_caught": 10,
+        "pii_leaked": 110,
+        "pii_recall_pct": 8.33,
+        "leak_rate_pct": 91.67,
+        "clinical_probes_total": 120,
+        "clinical_probes_retained": 120,
+        "clinical_probe_retention_pct": 100.0,
+        "false_positive_role_words": 0,
+        "false_positive_role_words_total": 40,
+        "false_positive_role_words_pct": 0.0,
+        "false_positive_role_word_hits": [],
+        "false_positive_clinical_terms_count": 0,
+        "confidence_intervals_95": {
+          "pii_recall_pct": {
+            "estimate": 8.33,
+            "ci_95_low": 4.15,
+            "ci_95_high": 13.33
+          },
+          "leak_rate_pct": {
+            "estimate": 91.67,
+            "ci_95_low": 86.67,
+            "ci_95_high": 95.85
+          },
+          "clinical_probe_retention_pct": {
+            "estimate": 100.0,
+            "ci_95_low": 100.0,
+            "ci_95_high": 100.0
+          },
+          "false_positive_role_words_pct": {
+            "estimate": 0.0,
+            "ci_95_low": 0.0,
+            "ci_95_high": 0.0
+          }
+        },
+        "per_language": {
+          "en": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 22,
+            "pii_recall_pct": 8.33,
+            "leak_rate_pct": 91.67,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "hi": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 22,
+            "pii_recall_pct": 8.33,
+            "leak_rate_pct": 91.67,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "hinglish": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 22,
+            "pii_recall_pct": 8.33,
+            "leak_rate_pct": 91.67,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "kn": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 22,
+            "pii_recall_pct": 8.33,
+            "leak_rate_pct": 91.67,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          },
+          "kanglish": {
+            "docs": 8,
+            "pii_total": 24,
+            "pii_leaked": 22,
+            "pii_recall_pct": 8.33,
+            "leak_rate_pct": 91.67,
+            "clinical_probe_retention_pct": 100.0,
+            "false_positive_role_words": 0,
+            "role_words_total": 8
+          }
+        },
+        "latency_ms_per_doc": 0.01,
+        "text_latency_ms": 0.27
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "Patient Name: Aarav Kulkarni, Age 11 years, Mobile: 9845077889. Dx: Asthma (J45.9), SpO2 96%.",
+  "age": 11,
+  "purpose": "ai_training",
+  "mode": "redact",
+  "expected_http_status": 403,
+  "expected_gate": "pediatric_section9_gate"
+}

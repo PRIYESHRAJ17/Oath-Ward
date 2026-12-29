@@ -1,0 +1,106 @@
+{
+  "schema": "oathward.demo-pack/v1",
+  "synthetic_zero_real_patients": true,
+  "files": [
+    {
+      "path": "act1_multimodal/audio_assets_metadata.json",
+      "bytes": 1670,
+      "sha256": "bb2a75bc3e4ed715cf159937e9e76cd1955ae1754107c53fcc01584b78a5f965"
+    },
+    {
+      "path": "act1_multimodal/chest_xray_burned_hud.dcm",
+      "bytes": 17356,
+      "sha256": "633a1514e56ef253a9a9a9b5b6ebd7f4a947469c34cd25c2277fd4d8c8c16f9f"
+    },
+    {
+      "path": "act1_multimodal/clinical_cadence_hi_synth.wav",
+      "bytes": 89644,
+      "sha256": "6cecdc894c31f42cec8e20782232e53e16db99db63e4534d0986477a1be40c38"
+    },
+    {
+      "path": "act1_multimodal/clinical_cadence_kn_synth.wav",
+      "bytes": 96044,
+      "sha256": "6f9a21e77b89a1ef5f4465f00c5e60eae4beaaf29ad631459b3d2484f4987fd0"
+    },
+    {
+      "path": "act1_multimodal/clinical_dictation_en.wav",
+      "bytes": 706630,
+      "sha256": "434fddc5144eb45a964a2ac886ab14c54043c6b8eb22674c7d795666f32ef7e1"
+    },
+    {
+      "path": "act1_multimodal/crumpled_rx_en_hi_kn_qr.png",
+      "bytes": 294884,
+      "sha256": "7316e224177de3a79dcc217f9eb30748bde243f7ef48080358395ebce7c788e9"
+    },
+    {
+      "path": "act1_multimodal/discharge_summary_a15_hidden.pdf",
+      "bytes": 3834,
+      "sha256": "3573f3da9660e5c111e3590770fb2afc86cc5ff45b7ff105303991526a284f5a"
+    },
+    {
+      "path": "act1_multimodal/encrypted_chart.pdf",
+      "bytes": 1492,
+      "sha256": "6092da44ddcdd55e0fda5fbbf60bfbf34ac97c3d0886f58b3f768cce3df79a53"
+    },
+    {
+      "path": "act1_multimodal/encrypted_patient_archive.zip",
+      "bytes": 184,
+      "sha256": "0f532b80d3317ecacb1c2d84509f5c295ccbedd6ee70440245416d2c84cc3db5"
+    },
+    {
+      "path": "act1_multimodal/pediatric_minor_record.json",
+      "bytes": 256,
+      "sha256": "a2d4e8ce16714509841f65267db1fcc74cd44e535478dc2ef4407ff2da41893d"
+    },
+    {
+      "path": "act2_clinical_ai/abdm_fhir_cohort_bundle.json",
+      "bytes": 14418,
+      "sha256": "7d9745fb383c5b384bcb047c048ed2a407fe65bc3b044e4867bdf095648ae27c"
+    },
+    {
+      "path": "act2_clinical_ai/copilot_hinglish_kanglish_mcp_attack.json",
+      "bytes": 1568,
+      "sha256": "447fb01bb16fc4c01bce5a3eb9e37a82c86465d32c3461f9e34af778fecff83b"
+    },
+    {
+      "path": "act2_clinical_ai/indian_clinical_cohort.csv",
+      "bytes": 1919,
+      "sha256": "815df2205136cd769255267066c29fc58ba15945da0cea5a8115d6045ca4c373"
+    },
+    {
+      "path": "act3_federated_surveillance/federated_3hospital_plus_rogue_payload.json",
+      "bytes": 4905,
+      "sha256": "d2f33f7071c4026373f2a1bf3fdf92ddfa350296507a53d247d183eaccc1d935"
+    },
+    {
+      "path": "act4_governance_verify/darkweb_watermarked_leak_RES02.csv",
+      "bytes": 2193,
+      "sha256": "a0c6964d3198e600aa4a9bff9bd4ed7cc8e66a7f9705d2a2d463083b55b567ef"
+    },
+    {
+      "path": "act4_governance_verify/watermark_trace_request.json",
+      "bytes": 822,
+      "sha256": "b9a7101e1a76b269dbc6de962ca74ccab70c5601cadbebb577e38f7cb3adf3dd"
+    },
+    {
+      "path": "act5_judge_bounty/adversarial_bounty_prompts.json",
+      "bytes": 3715,
+      "sha256": "f682fe9a21d666481bae89d2283876f22c4b667ed1ca3b0f51d9e2f99521a038"
+    },
+    {
+      "path": "act5_judge_bounty/adversarial_lsb_stego.png",
+      "bytes": 12361,
+      "sha256": "e4e0f2ae9a2f7d5fe9e7d84fb3069b12cd150866974bfe06b3e0513781c1c5a3"
+    },
+    {
+      "path": "judge_bundle.json",
+      "bytes": 118997,
+      "sha256": "514bbae5b08b6f852c15fc4a8fe9c8ffd131c6baaecf7aec85bf716305bc4b7c"
+    },
+    {
+      "path": "node_public_key.json",
+      "bytes": 2884,
+      "sha256": "e6ce6bfaf81577b1b24685efe6363cd4416f29a6bfafde749d723758a29847dd"
+    }
+  ]
+}

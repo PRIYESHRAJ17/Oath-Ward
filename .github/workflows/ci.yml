@@ -1,0 +1,75 @@
+name: Secret Wards CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  linux-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install runtime & test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pypdf
+
+      - name: Clone official Track 3 kit (read-only reference)
+        run: git clone -c core.autocrlf=false https://github.com/Reinforce-SST/Secret-Wards-ToolKit.git kit
+
+      - name: Run full pytest suite
+        run: python -m pytest -v
+
+      - name: Run pipeline on practice data + validate_output + check_dev
+        env:
+          RAKSHA_SECRET: ci-practice-secret
+          PYTHONUTF8: "1"
+        run: |
+          mkdir -p /tmp/ci_out
+          python main.py --input kit/dev/input --output /tmp/ci_out
+          python kit/validate_output.py --input kit/dev/input --output /tmp/ci_out
+          python kit/check_dev.py --output /tmp/ci_out
+
+      - name: Run pre-submit check (--repo . --run)
+        run: python kit/check_submission.py --repo . --run
+
+      - name: Clean-room offline container test (--network none --cpus=2 --memory=4g)
+        run: |
+          cat <<'EOF' > /tmp/Dockerfile.ci
+          FROM python:3.12-slim
+          WORKDIR /app
+          COPY requirements.txt /app/requirements.txt
+          RUN pip install --no-cache-dir -r /app/requirements.txt
+          COPY main.py raksha.toml /app/
+          COPY config /app/config
+          COPY src /app/src
+          EOF
+          docker build -f /tmp/Dockerfile.ci -t secret-wards-ci .
+          mkdir -p /tmp/docker_out
+          chmod 777 /tmp/docker_out
+          docker run --rm \
+            --network none \
+            --cpus=2 \
+            --memory=4g \
+            --read-only \
+            --tmpfs /tmp:rw,size=256m \
+            --user "$(id -u):$(id -g)" \
+            -e RAKSHA_SECRET=ci-container-secret \
+            -e PYTHONUTF8=1 \
+            -e PYTHONDONTWRITEBYTECODE=1 \
+            -v "$PWD/kit/dev/input:/data/in:ro" \
+            -v /tmp/docker_out:/data/out \
+            secret-wards-ci \
+            python /app/main.py --input /data/in --output /data/out
+          python kit/validate_output.py --input kit/dev/input --output /tmp/docker_out
+          python kit/check_dev.py --output /tmp/docker_out

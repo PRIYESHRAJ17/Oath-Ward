@@ -1,0 +1,99 @@
+{
+  "schema": "oathward.stage-preflight/v1",
+  "overall_passed": false,
+  "checks_passed": 6,
+  "checks_total": 7,
+  "total_elapsed_ms": 49353.57,
+  "checks": {
+    "cold_boot": {
+      "passed": true,
+      "cold_boot_s": 0.678,
+      "limit_s": 2.0
+    },
+    "base_rss": {
+      "passed": true,
+      "base_rss_mb": 43.2,
+      "limit_mb": 512.0
+    },
+    "airgap_self_check": {
+      "passed": true,
+      "airgap_verified": true,
+      "outbound_tcp_blocked": true,
+      "outbound_connect_ex_blocked": true,
+      "outbound_sendto_blocked": true,
+      "outbound_dns_blocked": true,
+      "loopback_allowed": true,
+      "ipv4_mapped_loopback_allowed": true,
+      "blocked_probe_count": 4,
+      "external_proxy_env_present": false,
+      "proxy_env_flags": {
+        "HTTP_PROXY": false,
+        "HTTPS_PROXY": false,
+        "ALL_PROXY": false,
+        "http_proxy": false,
+        "https_proxy": false,
+        "all_proxy": false
+      }
+    },
+    "demo_pack_manifest": {
+      "passed": true,
+      "files_verified": 20,
+      "files_expected": 20,
+      "duplicates": [],
+      "mismatches": [],
+      "unlisted_files": [],
+      "judge_bundle_copies": [
+        "judge_bundle.json"
+      ],
+      "sibling_node_public_key_present": true
+    },
+    "strict_offline_verifier": {
+      "passed": true,
+      "exit_code": 0,
+      "trust_mode": "pinned_trusted_key",
+      "checks_run": 9,
+      "warnings": [],
+      "error": null,
+      "elapsed_ms": 1044.67
+    },
+    "five_acts_live": {
+      "passed": true,
+      "acts_executed": 5,
+      "acts_passed": 5,
+      "act_statuses": {
+        "act1": true,
+        "act2": true,
+        "act3": true,
+        "act4": true,
+        "act5": true
+      },
+      "act_timings_ms": {
+        "act1": 24418.99,
+        "act2": 6675.21,
+        "act3": 223.39,
+        "act4": 3293.44,
+        "act5": 10166.09
+      },
+      "total_elapsed_ms": 44784.45,
+      "act4_miau_mode": "real_cohort",
+      "act4_omop_tables_with_erasure": 5,
+      "act4_omop_rows_erased": 5,
+      "act4_omop_zero_residual_verified": true,
+      "act4_strict_bundle_verified": true
+    },
+    "git_guardrails": {
+      "passed": false,
+      "frontend_ready": false,
+      "missing_files": [],
+      "syntax_checked": [],
+      "syntax_errors": {
+        "git": "git executable not found on PATH",
+        "node": "node executable not found on PATH"
+      },
+      "external_urls": {},
+      "head_line": "83e6dcf (from .git/refs/heads/master; git CLI not installed)",
+      "expected_head_prefix": "83e6dcf",
+      "note": "Unmodified tools/stage_preflight.py raises FileNotFoundError: [WinError 2] The system cannot find the file specified because git is not installed."
+    }
+  }
+}

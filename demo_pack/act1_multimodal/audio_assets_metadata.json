@@ -1,0 +1,43 @@
+{
+  "schema": "oathward.demo-pack.audio-assets/v1",
+  "languages": [
+    "en",
+    "hi",
+    "kn"
+  ],
+  "installed_sapi_voices": [
+    {
+      "culture": "en-US",
+      "name": "Microsoft David Desktop",
+      "gender": "Male"
+    },
+    {
+      "culture": "en-US",
+      "name": "Microsoft Zira Desktop",
+      "gender": "Female"
+    }
+  ],
+  "assets": {
+    "en": {
+      "file": "clinical_dictation_en.wav",
+      "is_real_speech_tts": true,
+      "source": "windows_sapi5:Microsoft David Desktop (en-US)",
+      "transcription_accuracy_claimed": false,
+      "note": "Offline Windows SAPI5 spoken clinical dictation. Faster-Whisper transcribes the spoken English audio locally (minor drug-spelling drift possible, e.g., 'Perisetimal' for 'Paracetamol'); do NOT claim 100% ASR word accuracy."
+    },
+    "hi": {
+      "file": "clinical_cadence_hi_synth.wav",
+      "is_real_speech_tts": false,
+      "source": "synthetic_formant_clinical_cadence_pcm",
+      "transcription_accuracy_claimed": false,
+      "note": "No offline 'hi-*' SAPI5 voice installed on host; synthesized distinct clinical-cadence PCM WAV for DSP/VoicePrivacy pipeline verification. Do NOT claim speech ASR accuracy on this asset."
+    },
+    "kn": {
+      "file": "clinical_cadence_kn_synth.wav",
+      "is_real_speech_tts": false,
+      "source": "synthetic_formant_clinical_cadence_pcm",
+      "transcription_accuracy_claimed": false,
+      "note": "No offline 'kn-*' SAPI5 voice installed on host; synthesized distinct clinical-cadence PCM WAV for DSP/VoicePrivacy pipeline verification. Do NOT claim speech ASR accuracy on this asset."
+    }
+  }
+}

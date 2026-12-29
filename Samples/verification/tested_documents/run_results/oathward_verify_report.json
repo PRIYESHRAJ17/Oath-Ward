@@ -1,0 +1,70 @@
+﻿{
+  "oathward_verifier": "standalone-v2.0",
+  "overall_verified": true,
+  "trust_mode": "pinned_trusted_key",
+  "strict": true,
+  "warnings": [],
+  "checks_run": 9,
+  "checks": {
+    "key_trust": {
+      "verified": true,
+      "trust_mode": "pinned_trusted_key",
+      "key_id": "ow-pqsig-ded76b5139a4"
+    },
+    "zk_compliance_dp_proof": {
+      "verified": true,
+      "k_ok": true,
+      "l_ok": true,
+      "zero_leak_ok": true,
+      "zk_dp_ok": true,
+      "fairness_ok": true,
+      "merkle_ok": true,
+      "statements_verified_count": 6
+    },
+    "worm_ledger": {
+      "verified": true,
+      "entries_verified": 1,
+      "unsigned_entries_count": 0,
+      "signature_mode": "FULL_PQ_MLDSA65+ED25519",
+      "key_id": "ow-pqsig-ded76b5139a4"
+    },
+    "c2pa_manifest": {
+      "verified": true,
+      "hash_verified": true,
+      "ed25519_verified": true,
+      "mldsa65_verified": true,
+      "mode": "FULL_PQ_MLDSA65+ED25519",
+      "key_id": "ow-pqsig-ded76b5139a4"
+    },
+    "miau_certificate": {
+      "verified": true,
+      "hash_verified": true,
+      "ed25519_verified": true,
+      "mldsa65_verified": true,
+      "mode": "FULL_PQ_MLDSA65+ED25519",
+      "key_id": "ow-pqsig-ded76b5139a4"
+    },
+    "timestamp_sanity": {
+      "verified": true,
+      "timestamps_checked": 5,
+      "errors": []
+    },
+    "zero_pii_sanity": {
+      "verified": true,
+      "total_matches": 0,
+      "suspected_raw_id_matches": 0,
+      "categories": {}
+    },
+    "merkle_full_batch_binding": {
+      "verified": true,
+      "computed_merkle_root_sha256": "313f932b24b897004ff7017c9ffd50e2aeae3db63138280c9d121b56123016b7",
+      "committed_merkle_root_sha256": "313f932b24b897004ff7017c9ffd50e2aeae3db63138280c9d121b56123016b7",
+      "samples_count": 36,
+      "committed_leaf_count": 36
+    },
+    "placeholder_sanity": {
+      "verified": true,
+      "markers_found": []
+    }
+  }
+}

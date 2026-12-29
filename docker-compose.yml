@@ -1,0 +1,50 @@
+services:
+  oathward-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: oathward-gateway
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=256M,noexec,nosuid
+    environment:
+      - RAKSHA_SECRET=${RAKSHA_SECRET:-change-me-in-hospital-hsm}
+      - BACKEND_HOST=0.0.0.0
+      - BACKEND_PORT=8000
+      - OATHWARD_AIRGAP=1
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks:
+      - hospital_airgap_net
+
+  oathward-kiosk-watcher:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: oathward-kiosk-watcher
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      - RAKSHA_SECRET=${RAKSHA_SECRET:-change-me-in-hospital-hsm}
+      - OATHWARD_AIRGAP=1
+    volumes:
+      - ./drop_inbox:/data/inbox:ro
+      - ./drop_outbox:/data/outbox:rw
+    command:
+      - python
+      - -c
+      - "import os, time; from pathlib import Path; from src.protocols.watched_folder import WatchedFolderDaemon; d=WatchedFolderDaemon(Path('/data/inbox'), Path('/data/outbox'), os.environ['RAKSHA_SECRET'].encode()); d.start(); time.sleep(86400)"
+    networks:
+      - hospital_airgap_net
+
+networks:
+  hospital_airgap_net:
+    driver: bridge
+    internal: true

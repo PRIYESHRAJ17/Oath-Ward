@@ -1,0 +1,2085 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>Oath Ward Offline Cryptographic Verifier</title>
+  <style>
+    :root {
+      --glass: rgba(255, 255, 255, 0.74);
+      --glass-strong: rgba(255, 255, 255, 0.86);
+      --glass-soft: rgba(244, 252, 248, 0.66);
+      --border: rgba(255, 255, 255, 0.62);
+      --border-ink: rgba(20, 74, 56, 0.18);
+      --border-hi: rgba(20, 96, 70, 0.36);
+      --text: #0f2c22;
+      --muted: #2e5648;
+      --dim: #466d5f;
+      --pass: #0c6b48;
+      --pass-bg: rgba(209, 250, 229, 0.88);
+      --pass-bd: rgba(16, 138, 92, 0.38);
+      --warn: #8a5205;
+      --warn-bg: rgba(254, 243, 199, 0.90);
+      --warn-bd: rgba(180, 110, 14, 0.38);
+      --fail: #a61c32;
+      --fail-bg: rgba(255, 228, 233, 0.90);
+      --fail-bd: rgba(190, 24, 60, 0.36);
+      --info: #0c5878;
+      --info-bg: rgba(224, 242, 254, 0.88);
+      --info-bd: rgba(14, 116, 144, 0.34);
+      --accent: #0f6b4b;
+      --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 10px 28px rgba(17, 56, 43, 0.13);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: rgb(34, 79, 64);
+      background-image:
+        radial-gradient(ellipse 68% 42% at 18% 12%, rgba(235, 255, 248, 0.28), transparent 65%),
+        radial-gradient(ellipse 55% 36% at 84% 28%, rgba(206, 244, 232, 0.22), transparent 62%),
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(22, 62, 48, 0.34), transparent 60%),
+        radial-gradient(ellipse 130% 118% at 50% 120%, rgb(214, 246, 236) 10%, rgb(179, 224, 210) 26%, rgb(145, 199, 183) 40%, rgb(108, 170, 152) 55%, rgb(72, 138, 119) 72%, rgb(46, 98, 82) 88%, rgb(28, 72, 57) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--glass-shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .crest {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid rgba(15, 107, 75, 0.28);
+      background: linear-gradient(145deg, rgba(226, 250, 240, 0.94), rgba(173, 224, 206, 0.72));
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 16px rgba(17, 56, 43, 0.14);
+      flex-shrink: 0;
+    }
+
+    .crest svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--pass-bd);
+      background: var(--pass-bg);
+      color: var(--pass);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px rgba(12, 107, 72, 0.55);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .dropzone {
+      position: relative;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      backdrop-filter: blur(20px) saturate(135%);
+      border: 1.5px dashed var(--border-hi);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--glass-shadow);
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+      cursor: pointer;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(242, 255, 249, 0.90);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 32px rgba(15, 107, 75, 0.18);
+    }
+
+    .dropzone.loaded {
+      border-style: solid;
+      border-color: var(--pass-bd);
+      background: rgba(238, 252, 245, 0.86);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .dz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .dz-label {
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .dz-req {
+      font-size: 10px;
+      font-family: var(--mono);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--muted);
+      border: 1px solid var(--border-ink);
+    }
+
+    .dz-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .dz-desc {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .dz-file {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pass);
+      word-break: break-all;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .opts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .opt-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+    }
+
+    .opt-check input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border-ink);
+      background: var(--glass-strong);
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(17, 56, 43, 0.08);
+      transition: background 0.15s ease, border-color 0.15s ease, filter 0.15s ease, transform 0.12s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: rgba(232, 252, 243, 0.96);
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background-color: #163329;
+      background-image: linear-gradient(180deg, #1f4437, #122c23);
+      border-color: #122c23;
+      color: #f5fffb;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(12, 44, 33, 0.28);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background-image: linear-gradient(180deg, #275646, #16362b);
+      border-color: #122c23;
+      filter: brightness(1.05);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .banner {
+      border-radius: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--border-ink);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      backdrop-filter: blur(18px) saturate(135%);
+      box-shadow: var(--glass-shadow);
+      margin-bottom: 18px;
+      display: none;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .banner.show { display: flex; }
+    .banner.pass { background: var(--pass-bg); border-color: var(--pass-bd); color: #094730; }
+    .banner.warn { background: var(--warn-bg); border-color: var(--warn-bd); color: #613a03; }
+    .banner.fail { background: var(--fail-bg); border-color: var(--fail-bd); color: #7a1223; }
+
+    .banner-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      background: rgba(255, 255, 255, 0.55);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .banner-body { font-size: 13px; }
+    .banner-body strong { display: block; font-size: 14px; margin-bottom: 2px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi {
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      backdrop-filter: blur(18px) saturate(135%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kpi-value.pass { color: var(--pass); }
+    .kpi-value.warn { color: var(--warn); }
+    .kpi-value.fail { color: var(--fail); }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-family: var(--mono);
+      word-break: break-all;
+    }
+
+    .card {
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 18px;
+      background: rgba(255, 255, 255, 0.48);
+      border-bottom: 1px solid var(--border-ink);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .card-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 11px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-ink);
+      vertical-align: top;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    th {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .badge.pass { color: var(--pass); background: var(--pass-bg); border: 1px solid var(--pass-bd); }
+    .badge.warn { color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn-bd); }
+    .badge.fail { color: var(--fail); background: var(--fail-bg); border: 1px solid var(--fail-bd); }
+    .badge.info { color: var(--info); background: var(--info-bg); border: 1px solid var(--info-bd); }
+
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--muted); }
+    .detail-small {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .zk-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .zk-grid { grid-template-columns: 1fr; }
+    }
+
+    .zk-item {
+      border: 1px solid var(--border-ink);
+      background: var(--glass-soft);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .zk-name {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .zk-sub {
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 2px;
+    }
+
+    pre.json-view {
+      margin: 0;
+      padding: 16px;
+      background: rgba(243, 251, 247, 0.90);
+      color: #102a21;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .hidden { display: none !important; }
+
+    footer {
+      margin-top: 22px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.56);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      border-radius: 12px;
+      color: #193e31;
+      font-size: 11.5px;
+      font-family: var(--mono);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(245, 255, 251, 0.3);
+      border-top-color: #f5fffb;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="crest" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.5 8 10.8 4.6-1.3 8-5.7 8-10.8V5.5L12 2z"/>
+            <path d="M9 12l2 2 4-4.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Oath Ward Offline Cryptographic Verifier</h1>
+          <p class="subtitle">Zero-network clinical release auditor &middot; NIST P-256 ZK proofs, SHA-256 Merkle binding, WORM chain, Ed25519 WebCrypto &amp; PII scan</p>
+        </div>
+      </div>
+      <div class="offline-pill" title="Content-Security-Policy connect-src 'none' enforced">
+        <span class="dot"></span>
+        <span>Air-Gapped &middot; Zero Network</span>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <div class="dropzone" id="dzBundle">
+        <input type="file" id="fileBundle" accept=".json,application/json">
+        <div class="dz-top">
+          <span class="dz-label">1 &middot; Judge Bundle</span>
+          <span class="dz-req">REQUIRED</span>
+        </div>
+        <div class="dz-title">Drop <span class="mono">judge_bundle.json</span> or click to browse</div>
+        <div class="dz-desc">Parsed strictly inside browser memory. Nothing is transmitted or stored.</div>
+        <div class="dz-file hidden" id="bundleFileName"></div>
+      </div>
+
+      <div class="dropzone" id="dzKey">
+        <input type="file" id="fileKey" accept=".json,application/json">
+        <div class="dz-top">
+          <span class="dz-label">2 &middot; Pinned Trusted Key</span>
+          <span class="dz-req">RECOMMENDED</span>
+        </div>
+        <div class="dz-title">Drop <span class="mono">node_public_key.json</span> or click to browse</div>
+        <div class="dz-desc">External out-of-band key anchor. Without it, bundle-embedded keys are flagged <span class="mono">UNTRUSTED</span>.</div>
+        <div class="dz-file hidden" id="keyFileName"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="opts">
+        <label class="opt-check" title="Allows structural inspection of demo bundles that rely on bundle-embedded keys. Strictly rejected when Strict Mode is enabled.">
+          <input type="checkbox" id="optAllowSelfAttested">
+          <span>Allow self-attested demo key <span class="mono">(untrusted)</span></span>
+        </label>
+        <label class="opt-check" title="Fails verification on untrusted keys, warnings, unsigned WORM entries, or hardcoded placeholder markers.">
+          <input type="checkbox" id="optStrict" checked>
+          <span>Strict mode</span>
+        </label>
+      </div>
+      <div class="btns">
+        <button id="btnClear" type="button">Clear</button>
+        <button id="btnExport" type="button" disabled>Export JSON Report</button>
+        <button id="btnVerify" class="primary" type="button" disabled>Verify Bundle</button>
+      </div>
+    </div>
+
+    <div class="banner" id="trustBanner" role="status">
+      <span class="banner-tag" id="trustBannerTag"></span>
+      <div class="banner-body">
+        <strong id="trustBannerTitle"></strong>
+        <span id="trustBannerDesc"></span>
+      </div>
+    </div>
+
+    <div class="banner" id="errorBanner" role="alert">
+      <span class="banner-tag">ERROR</span>
+      <div class="banner-body">
+        <strong id="errorBannerTitle">Verification Error</strong>
+        <span id="errorBannerDesc"></span>
+      </div>
+    </div>
+
+    <section id="resultsSection" class="hidden">
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Overall Verdict</div>
+          <div class="kpi-value" id="kpiOverall">&mdash;</div>
+          <div class="kpi-sub" id="kpiOverallSub">&mdash;</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Key Trust Mode</div>
+          <div class="kpi-value" id="kpiTrust">&mdash;</div>
+          <div class="kpi-sub" id="kpiKeyId">&mdash;</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Checks Passed</div>
+          <div class="kpi-value" id="kpiChecks">&mdash;</div>
+          <div class="kpi-sub" id="kpiTiming">&mdash;</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">WebCrypto Ed25519</div>
+          <div class="kpi-value" id="kpiEd">&mdash;</div>
+          <div class="kpi-sub" id="kpiPqNote">ML-DSA-65 requires Python CLI</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Verification Scorecard</span>
+          <span class="card-meta" id="scorecardMeta">&mdash;</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 26%">Control / Check</th>
+              <th style="width: 14%">Status</th>
+              <th>Cryptographic Evidence &amp; Details</th>
+            </tr>
+          </thead>
+          <tbody id="scorecardBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card hidden" id="zkCard">
+        <div class="card-head">
+          <span class="card-title">NIST P-256 Zero-Knowledge Proofs (Pure JS BigInt)</span>
+          <span class="card-meta" id="zkMeta">&mdash;</span>
+        </div>
+        <div class="zk-grid" id="zkGrid"></div>
+      </div>
+
+      <div class="card hidden" id="warningsCard">
+        <div class="card-head">
+          <span class="card-title">Security Warnings &amp; Honest Capability Notes</span>
+          <span class="card-meta" id="warningsMeta">&mdash;</span>
+        </div>
+        <table>
+          <tbody id="warningsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Machine-Readable Report (JSON)</span>
+          <span class="card-meta">Matches offline audit export</span>
+        </div>
+        <pre class="json-view" id="jsonView"></pre>
+      </div>
+    </section>
+
+    <footer>
+      <span>OathWard Standalone Offline Verifier v2.0 &middot; CSP: <span class="mono">connect-src 'none'</span></span>
+      <span>Note: NIST FIPS 204 ML-DSA-65 is not natively exposed in browser WebCrypto; run <span class="mono">oathward_verify.py</span> for full hybrid PQ verification.</span>
+    </footer>
+  </div>
+
+<script>
+"use strict";
+
+/* ============================================================================
+ * 1. Constants & Pure-JS Utilities (Zero External Dependencies, Zero Network)
+ * ============================================================================ */
+
+const VERIFIER_VERSION = "offline-html-v2.0";
+const MAX_SAFE_RANGE_BITS = 64;
+const ZK_K_RANGE_BITS = 20;
+const ZK_L_RANGE_BITS = 20;
+const ZK_DP_RANGE_BITS = 20;
+const ZK_FAIRNESS_RANGE_BITS = 20;
+const ED25519_PUB_BYTES = 32;
+const MLDSA65_PUB_BYTES = 1952;
+const MAX_FUTURE_SKEW_MS = 24 * 3600 * 1000;
+
+const PLACEHOLDER_MARKERS = [
+  "synthetic-raw-placeholder",
+  "fake-raw-placeholder",
+  "dummy-raw-bytes",
+  "todo_placeholder",
+];
+const PLACEHOLDER_SHA256 = {
+  "2864ae778d01d00a52acde058be678575581f3b3523958fb1eb561a1fec43f6d": "sha256(synthetic-raw-placeholder)",
+};
+
+const TE = new TextEncoder();
+const MERKLE_LEAF_PREFIX = TE.encode("OathWard-Merkle-Leaf-v1|");
+const MERKLE_NODE_PREFIX = TE.encode("OathWard-Merkle-Node-v1|");
+const HYBRIDSIG_PREFIX = TE.encode("OathWard-HybridSig-v1|");
+const ZK_FS_PREFIX = TE.encode("OathWard-ZK-FS-v1|");
+const ZK_H2C_PREFIX = TE.encode("OathWard-ZK-H2C|");
+const PEDERSEN_H_LABEL = TE.encode("OathWard-Pedersen-H-v1");
+
+// NIST P-256 (secp256r1) parameters
+const P = 0xFFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFFn;
+const A = P - 3n;
+const B = 0x5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604Bn;
+const N = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551n;
+const G = [
+  0x6B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C296n,
+  0x4FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5n,
+];
+
+function mod(a, m) {
+  const r = a % m;
+  return r >= 0n ? r : r + m;
+}
+
+function modPow(base, exp, modulus) {
+  let result = 1n;
+  let b = mod(base, modulus);
+  let e = exp;
+  while (e > 0n) {
+    if (e & 1n) result = (result * b) % modulus;
+    e >>= 1n;
+    b = (b * b) % modulus;
+  }
+  return result;
+}
+
+function modInv(a, m) {
+  let t = 0n, newT = 1n;
+  let r = m, newR = mod(a, m);
+  if (newR === 0n) throw new Error("Modular inverse does not exist");
+  while (newR !== 0n) {
+    const q = r / newR;
+    [t, newT] = [newT, t - q * newT];
+    [r, newR] = [newR, r - q * newR];
+  }
+  if (r > 1n) throw new Error("Modular inverse does not exist");
+  return t < 0n ? t + m : t;
+}
+
+function concatBytes(...arrays) {
+  let total = 0;
+  for (const a of arrays) total += a.length;
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const a of arrays) {
+    out.set(a, off);
+    off += a.length;
+  }
+  return out;
+}
+
+function bytesToHex(bytes) {
+  let hex = "";
+  for (let i = 0; i < bytes.length; i++) {
+    hex += bytes[i].toString(16).padStart(2, "0");
+  }
+  return hex;
+}
+
+function hexToBytes(hex) {
+  if (typeof hex !== "string" || hex.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(hex)) {
+    throw new Error("Invalid hex byte string");
+  }
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+function bytesToBigInt(bytes) {
+  return BigInt("0x" + (bytesToHex(bytes) || "0"));
+}
+
+function bigIntToHex64(x) {
+  return mod(x, P).toString(16).padStart(64, "0");
+}
+
+function b64ToBytes(b64) {
+  if (typeof b64 !== "string" || !b64) throw new Error("Invalid base64 string");
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b64) || b64.length % 4 !== 0) {
+    throw new Error("Non-canonical base64 string");
+  }
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function sha256Bytes(data) {
+  const buf = await crypto.subtle.digest("SHA-256", data);
+  return new Uint8Array(buf);
+}
+
+async function sha256Hex(data) {
+  return bytesToHex(await sha256Bytes(data));
+}
+
+function canonicalJson(val) {
+  if (val === null) return "null";
+  const t = typeof val;
+  if (t === "boolean") return val ? "true" : "false";
+  if (t === "number") {
+    if (!Number.isFinite(val)) throw new Error("Non-finite number in canonical JSON");
+    return JSON.stringify(val);
+  }
+  if (t === "string") return JSON.stringify(val);
+  if (Array.isArray(val)) {
+    return "[" + val.map((item) => canonicalJson(item)).join(",") + "]";
+  }
+  if (t === "object") {
+    const keys = Object.keys(val).sort();
+    return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonicalJson(val[k])).join(",") + "}";
+  }
+  throw new Error("Unsupported type in canonical JSON: " + t);
+}
+
+function canonicalRecordBytes(record) {
+  if (typeof record === "string") return TE.encode(record);
+  return TE.encode(canonicalJson(record));
+}
+
+/* ============================================================================
+ * 2. NIST P-256 Elliptic Curve Arithmetic (Pure JS BigInt + Jacobian)
+ * ============================================================================ */
+
+function ecOnCurve(pt) {
+  if (pt === null) return true;
+  const [x, y] = pt;
+  if (x < 0n || x >= P || y < 0n || y >= P) return false;
+  return mod(y * y - (x * x * x + A * x + B), P) === 0n;
+}
+
+function ecNeg(pt) {
+  return pt === null ? null : [pt[0], mod(-pt[1], P)];
+}
+
+function ecAdd(p1, p2) {
+  if (p1 === null) return p2;
+  if (p2 === null) return p1;
+  const [x1, y1] = p1;
+  const [x2, y2] = p2;
+  let lam;
+  if (x1 === x2) {
+    if (mod(y1 + y2, P) === 0n) return null;
+    lam = mod((3n * x1 * x1 + A) * modInv(2n * y1, P), P);
+  } else {
+    lam = mod((y2 - y1) * modInv(x2 - x1, P), P);
+  }
+  const x3 = mod(lam * lam - x1 - x2, P);
+  const y3 = mod(lam * (x1 - x3) - y1, P);
+  return [x3, y3];
+}
+
+function ecSub(p1, p2) {
+  return ecAdd(p1, ecNeg(p2));
+}
+
+function jacDouble(X1, Y1, Z1) {
+  if (Z1 === 0n || Y1 === 0n) return [0n, 1n, 0n];
+  const Y1_sq = (Y1 * Y1) % P;
+  const S = (4n * X1 * Y1_sq) % P;
+  const Z1_sq = (Z1 * Z1) % P;
+  const M = mod(3n * (X1 - Z1_sq) * (X1 + Z1_sq), P);
+  const X3 = mod(M * M - 2n * S, P);
+  const Y3 = mod(M * (S - X3) - 8n * Y1_sq * Y1_sq, P);
+  const Z3 = (2n * Y1 * Z1) % P;
+  return [X3, Y3, Z3];
+}
+
+function jacAddAffine(X1, Y1, Z1, x2, y2) {
+  if (Z1 === 0n) return [x2, y2, 1n];
+  const Z1_sq = (Z1 * Z1) % P;
+  const U2 = (x2 * Z1_sq) % P;
+  const S2 = (y2 * Z1 * Z1_sq) % P;
+  const Hdiff = mod(U2 - X1, P);
+  const R = mod(S2 - Y1, P);
+  if (Hdiff === 0n) {
+    if (R === 0n) return jacDouble(X1, Y1, Z1);
+    return [0n, 1n, 0n];
+  }
+  const H2 = (Hdiff * Hdiff) % P;
+  const H3 = (H2 * Hdiff) % P;
+  const X1H2 = (X1 * H2) % P;
+  const X3 = mod(R * R - H3 - 2n * X1H2, P);
+  const Y3 = mod(R * (X1H2 - X3) - Y1 * H3, P);
+  const Z3 = (Hdiff * Z1) % P;
+  return [X3, Y3, Z3];
+}
+
+function ecMul(k, pt) {
+  const s = mod(k, N);
+  if (s === 0n || pt === null) return null;
+  const [x0, y0] = pt;
+  const bits = s.toString(2);
+  let rX = 0n, rY = 1n, rZ = 0n;
+  for (let i = 0; i < bits.length; i++) {
+    [rX, rY, rZ] = jacDouble(rX, rY, rZ);
+    if (bits[i] === "1") {
+      [rX, rY, rZ] = jacAddAffine(rX, rY, rZ, x0, y0);
+    }
+  }
+  if (rZ === 0n) return null;
+  const zInv = modInv(rZ, P);
+  const zInv2 = (zInv * zInv) % P;
+  const zInv3 = (zInv2 * zInv) % P;
+  return [(rX * zInv2) % P, (rY * zInv3) % P];
+}
+
+function ecEq(p1, p2) {
+  if (p1 === null || p2 === null) return p1 === p2;
+  return p1[0] === p2[0] && p1[1] === p2[1];
+}
+
+let cachedPedersenH = null;
+async function getPedersenH() {
+  if (cachedPedersenH) return cachedPedersenH;
+  const exp = (P + 1n) >> 2n;
+  for (let ctr = 0; ctr < 4096; ctr++) {
+    const cb = new Uint8Array([
+      (ctr >>> 24) & 0xff,
+      (ctr >>> 16) & 0xff,
+      (ctr >>> 8) & 0xff,
+      ctr & 0xff,
+    ]);
+    const h = await sha256Bytes(concatBytes(ZK_H2C_PREFIX, cb, PEDERSEN_H_LABEL));
+    const x = bytesToBigInt(h) % P;
+    const rhs = mod(modPow(x, 3n, P) + A * x + B, P);
+    const y = modPow(rhs, exp, P);
+    if ((y * y) % P === rhs) {
+      cachedPedersenH = [x, y];
+      return cachedPedersenH;
+    }
+  }
+  throw new Error("Failed to derive Pedersen generator H");
+}
+
+function parseHexUint(val) {
+  if (typeof val !== "string" || !val.trim()) throw new Error("Expected non-empty hex string");
+  const s = val.trim();
+  if (s.startsWith("+") || s.startsWith("-") || s.startsWith("0x") || s.startsWith("0X")) {
+    throw new Error("Non-canonical hex encoding");
+  }
+  if (!/^[0-9a-fA-F]+$/.test(s)) throw new Error("Invalid hex characters");
+  return BigInt("0x" + s);
+}
+
+function parseScalar(val) {
+  const sc = parseHexUint(val);
+  if (sc < 0n || sc >= N) throw new Error("Scalar out of canonical range [0, N)");
+  return sc;
+}
+
+function hexToPt(val) {
+  if (val === null || val === undefined) return null;
+  if (!Array.isArray(val) || val.length !== 2) throw new Error("Invalid point encoding");
+  const pt = [parseHexUint(val[0]), parseHexUint(val[1])];
+  if (!ecOnCurve(pt)) throw new Error("Point not on NIST P-256 curve");
+  return pt;
+}
+
+async function fiatShamir(...items) {
+  const chunks = [ZK_FS_PREFIX];
+  for (const it of items) {
+    if (Array.isArray(it) && it.length === 2 && typeof it[0] === "bigint") {
+      chunks.push(TE.encode(bigIntToHex64(it[0]) + bigIntToHex64(it[1]) + "|"));
+    } else if (it === null) {
+      chunks.push(TE.encode("INF|"));
+    } else {
+      chunks.push(TE.encode(String(it) + "|"));
+    }
+  }
+  const digest = await sha256Bytes(concatBytes(...chunks));
+  return bytesToBigInt(digest) % N;
+}
+
+/* ============================================================================
+ * 3. Merkle, ZK-P256, Ed25519 WebCrypto, WORM, Timestamps & PII Scan
+ * ============================================================================ */
+
+async function computeMerkleRoot(records, batchId) {
+  if (!Array.isArray(records) || records.length === 0) throw new Error("records must be non-empty");
+  const bidBytes = TE.encode(batchId + "|");
+  let level = [];
+  for (const rec of records) {
+    level.push(await sha256Bytes(concatBytes(MERKLE_LEAF_PREFIX, bidBytes, canonicalRecordBytes(rec))));
+  }
+  while (level.length > 1) {
+    const padded = level.length % 2 === 1 ? level.concat([level[level.length - 1]]) : level;
+    const next = [];
+    for (let i = 0; i < padded.length; i += 2) {
+      next.push(await sha256Bytes(concatBytes(MERKLE_NODE_PREFIX, padded[i], padded[i + 1])));
+    }
+    level = next;
+  }
+  return bytesToHex(level[0]);
+}
+
+async function verifyMerkleInclusion(proof, expectedRoot, expectedBatchId, expectedLeafCount) {
+  try {
+    if (!proof || proof.protocol !== "SHA256-DomainSeparated-Merkle-v1") return false;
+    const batchId = String(proof.batch_id || "");
+    if (batchId !== expectedBatchId) return false;
+    const leafCount = Number(proof.leaf_count);
+    const leafIndex = Number(proof.leaf_index);
+    if (!Number.isInteger(leafCount) || !Number.isInteger(leafIndex)) return false;
+    if (leafCount < 1 || leafCount !== expectedLeafCount || leafIndex < 0 || leafIndex >= leafCount) return false;
+    const expectedDepth = leafCount === 1 ? 0 : Math.ceil(Math.log2(leafCount));
+    if (!Array.isArray(proof.auth_path) || proof.auth_path.length !== expectedDepth) return false;
+    if (Number(proof.tree_depth) !== expectedDepth) return false;
+    if (!("sample_record" in proof)) return false;
+
+    let cur = await sha256Bytes(
+      concatBytes(MERKLE_LEAF_PREFIX, TE.encode(batchId + "|"), canonicalRecordBytes(proof.sample_record))
+    );
+    if (bytesToHex(cur) !== String(proof.leaf_hash_sha256 || "")) return false;
+
+    let idx = leafIndex;
+    for (const step of proof.auth_path) {
+      const expectedPos = (idx & 1) === 0 ? "right" : "left";
+      if (!step || step.position !== expectedPos) return false;
+      const sib = hexToBytes(String(step.sibling || ""));
+      if (sib.length !== 32) return false;
+      cur = expectedPos === "right"
+        ? await sha256Bytes(concatBytes(MERKLE_NODE_PREFIX, cur, sib))
+        : await sha256Bytes(concatBytes(MERKLE_NODE_PREFIX, sib, cur));
+      idx >>= 1;
+    }
+    const rootHex = bytesToHex(cur);
+    return rootHex === String(proof.merkle_root_sha256 || "") && rootHex === expectedRoot;
+  } catch {
+    return false;
+  }
+}
+
+async function verifyRangeProof(proof, expectedC, expectedNBits, expectedCtx, H) {
+  try {
+    const nBits = Number(proof.n_bits);
+    if (!Number.isInteger(nBits) || nBits < 1 || nBits > MAX_SAFE_RANGE_BITS) return false;
+    if (expectedNBits !== null && nBits !== expectedNBits) return false;
+    const Ctot = hexToPt(proof.commitment);
+    if (!ecEq(Ctot, expectedC)) return false;
+    if (!Array.isArray(proof.bit_proofs) || proof.bit_proofs.length !== nBits) return false;
+    const ctx = String(proof.context || "");
+    if (expectedCtx !== null && ctx !== expectedCtx) return false;
+
+    let agg = null;
+    for (let i = 0; i < proof.bit_proofs.length; i++) {
+      const bp = proof.bit_proofs[i];
+      const Ci = hexToPt(bp.C);
+      const T0 = hexToPt(bp.T0);
+      const T1 = hexToPt(bp.T1);
+      if (Ci === null || T0 === null || T1 === null) return false;
+      const e0 = parseScalar(bp.e0);
+      const e1 = parseScalar(bp.e1);
+      const s0 = parseScalar(bp.s0);
+      const s1 = parseScalar(bp.s1);
+      const challenge = await fiatShamir("bit-or", `${ctx}:bit:${i}`, Ci, T0, T1);
+      if (mod(e0 + e1, N) !== challenge) return false;
+      if (!ecEq(ecMul(s0, H), ecAdd(T0, ecMul(e0, Ci)))) return false;
+      if (!ecEq(ecMul(s1, H), ecAdd(T1, ecMul(e1, ecSub(Ci, G))))) return false;
+      agg = ecAdd(agg, ecMul(1n << BigInt(i), Ci));
+    }
+    return ecEq(agg, Ctot);
+  } catch {
+    return false;
+  }
+}
+
+async function verifyZeroProof(proof, expectedCtx, H) {
+  try {
+    const C = hexToPt(proof.commitment);
+    const T = hexToPt(proof.T);
+    if (C === null || T === null) return false;
+    const s = parseScalar(proof.s);
+    const ctx = String(proof.context || "");
+    if (expectedCtx !== null && ctx !== expectedCtx) return false;
+    const e = await fiatShamir("zero", ctx, C, T);
+    return ecEq(ecMul(s, H), ecAdd(T, ecMul(e, C)));
+  } catch {
+    return false;
+  }
+}
+
+async function verifyZkBundle(zk) {
+  try {
+    const H = await getPedersenH();
+    const pub = zk.public_statements;
+    const comms = zk.commitments;
+    const proofs = zk.proofs;
+    const batchId = String(zk.batch_id || "");
+
+    const Ck = hexToPt(comms.C_k_min);
+    const Cl = hexToPt(comms.C_l_min);
+    const Cleaks = hexToPt(comms.C_pii_leaks);
+    const Ceps = hexToPt(comms.C_epsilon_spent_milli);
+    const Cfair = hexToPt(comms.C_fairness_delta_bps);
+    if (!Ck || !Cl || !Cleaks || !Ceps || !Cfair) {
+      return { verified: false, error: "degenerate_infinity_commitment" };
+    }
+
+    const kThresh = BigInt(pub.k_threshold);
+    const lThresh = BigInt(pub.l_threshold);
+    const epsCeil = BigInt(pub.epsilon_ceiling_milli);
+    const fairThresh = BigInt(pub.fairness_threshold_bps);
+    const pubRoot = String(pub.merkle_root_sha256 || "");
+    const commRoot = String(comms.merkle_root_sha256 || "");
+    const leafCount = Number(pub.merkle_leaf_count);
+
+    if (
+      kThresh < 1n || lThresh < 1n || epsCeil < 0n || fairThresh < 0n ||
+      Number(pub.pii_leaks_required) !== 0 ||
+      pubRoot.length !== 64 || pubRoot !== commRoot ||
+      !Number.isInteger(leafCount) || leafCount < 1
+    ) {
+      return { verified: false, error: "invalid_public_statements" };
+    }
+
+    const ctxPrefix = `${batchId}:${pubRoot}`;
+    const kOk = await verifyRangeProof(proofs.zk_k_anonymity_range, ecSub(Ck, ecMul(kThresh, G)), ZK_K_RANGE_BITS, `${ctxPrefix}:k`, H);
+    const lOk = await verifyRangeProof(proofs.zk_l_diversity_range, ecSub(Cl, ecMul(lThresh, G)), ZK_L_RANGE_BITS, `${ctxPrefix}:l`, H);
+    const leakCommSame = JSON.stringify(proofs.zk_zero_leak_schnorr.commitment) === JSON.stringify(comms.C_pii_leaks);
+    const zeroLeakOk = leakCommSame && await verifyZeroProof(proofs.zk_zero_leak_schnorr, `${ctxPrefix}:leaks`, H);
+    const dpOk = await verifyRangeProof(proofs.zk_dp_budget_range, ecSub(ecMul(epsCeil, G), Ceps), ZK_DP_RANGE_BITS, `${ctxPrefix}:zkdp`, H);
+    const fairOk = await verifyRangeProof(proofs.zk_fairness_delta_range, ecSub(ecMul(fairThresh, G), Cfair), ZK_FAIRNESS_RANGE_BITS, `${ctxPrefix}:fairness`, H);
+    const merkleOk = await verifyMerkleInclusion(proofs.merkle_inclusion_proof, pubRoot, batchId, leafCount);
+
+    const list = [kOk, lOk, zeroLeakOk, dpOk, fairOk, merkleOk];
+    return {
+      verified: list.every(Boolean),
+      k_ok: kOk,
+      l_ok: lOk,
+      zero_leak_ok: zeroLeakOk,
+      zk_dp_ok: dpOk,
+      fairness_ok: fairOk,
+      merkle_ok: merkleOk,
+      statements_verified_count: list.filter(Boolean).length,
+    };
+  } catch (err) {
+    return { verified: false, error: err && err.message ? err.message : "zk_verification_exception" };
+  }
+}
+
+function validatePublicKey(obj) {
+  if (!obj || typeof obj !== "object") return { ok: false, error: "invalid_trusted_key" };
+  let pub = obj;
+  if (!pub.ed25519_public_b64) {
+    if (pub.public_key && typeof pub.public_key === "object") pub = pub.public_key;
+    else if (pub.trusted_public_key && typeof pub.trusted_public_key === "object") pub = pub.trusted_public_key;
+  }
+  try {
+    const edBytes = b64ToBytes(pub.ed25519_public_b64);
+    const pqBytes = b64ToBytes(pub.mldsa65_public_b64);
+    if (edBytes.length !== ED25519_PUB_BYTES || pqBytes.length !== MLDSA65_PUB_BYTES) {
+      return { ok: false, error: "invalid_trusted_key_length" };
+    }
+    return { ok: true, key: pub, edBytes };
+  } catch {
+    return { ok: false, error: "invalid_trusted_key_encoding" };
+  }
+}
+
+function keysMatch(a, b) {
+  if (a.key_id && b.key_id && String(a.key_id) !== String(b.key_id)) {
+    return { ok: false, error: "key_id_mismatch" };
+  }
+  if (a.ed25519_public_b64 !== b.ed25519_public_b64 || a.mldsa65_public_b64 !== b.mldsa65_public_b64) {
+    return { ok: false, error: "signer_key_mismatch" };
+  }
+  return { ok: true };
+}
+
+let ed25519SupportCache = null;
+async function checkEd25519Support() {
+  if (ed25519SupportCache !== null) return ed25519SupportCache;
+  try {
+    const testKey = new Uint8Array(32);
+    testKey[0] = 1;
+    await crypto.subtle.importKey("raw", testKey, { name: "Ed25519" }, false, ["verify"]);
+    ed25519SupportCache = true;
+  } catch (err) {
+    // Some valid engines reject non-canonical curve points with DataError (meaning Ed25519 IS supported)
+    if (err && err.name === "DataError") {
+      ed25519SupportCache = true;
+    } else {
+      ed25519SupportCache = false;
+    }
+  }
+  return ed25519SupportCache;
+}
+
+async function verifyHybridSigWebCrypto(obj, sigBundle, trustedKey) {
+  if (!sigBundle || typeof sigBundle !== "object") {
+    return { verified: false, error: "missing_signature", ed25519_status: "MISSING", mldsa65_status: "NOT_SUPPORTED_IN_BROWSER" };
+  }
+  const edSigB64 = sigBundle.ed25519_sig_b64;
+  const pqSigB64 = sigBundle.mldsa65_sig_b64;
+  if (typeof edSigB64 !== "string" || !edSigB64.trim() || typeof pqSigB64 !== "string" || !pqSigB64.trim()) {
+    return { verified: false, error: "missing_signature", ed25519_status: "MISSING", mldsa65_status: "NOT_SUPPORTED_IN_BROWSER" };
+  }
+
+  const canonicalBytes = TE.encode(canonicalJson(obj));
+  const msgHash = await sha256Hex(canonicalBytes);
+  const hashOk = msgHash === sigBundle.message_sha256;
+
+  let activePub = trustedKey;
+  if (activePub) {
+    if (activePub.key_id && sigBundle.key_id && String(activePub.key_id) !== String(sigBundle.key_id)) {
+      return { verified: false, error: "key_id_mismatch", hash_verified: hashOk, ed25519_status: "FAIL", mldsa65_status: "NOT_SUPPORTED_IN_BROWSER" };
+    }
+    if (sigBundle.public_key && typeof sigBundle.public_key === "object") {
+      const m = keysMatch(activePub, sigBundle.public_key);
+      if (!m.ok) {
+        return { verified: false, error: m.error, hash_verified: hashOk, ed25519_status: "FAIL", mldsa65_status: "NOT_SUPPORTED_IN_BROWSER" };
+      }
+    }
+  } else {
+    const val = validatePublicKey(sigBundle.public_key);
+    if (!val.ok) {
+      return { verified: false, error: "missing_trusted_key", hash_verified: hashOk, ed25519_status: "FAIL", mldsa65_status: "NOT_SUPPORTED_IN_BROWSER" };
+    }
+    activePub = val.key;
+  }
+
+  const domainMsg = concatBytes(HYBRIDSIG_PREFIX, canonicalBytes);
+  const edPubBytes = b64ToBytes(activePub.ed25519_public_b64);
+  const edSigBytes = b64ToBytes(edSigB64);
+
+  let edStatus = "UNSUPPORTED";
+  let edOk = false;
+  try {
+    const keyObj = await crypto.subtle.importKey("raw", edPubBytes, { name: "Ed25519" }, false, ["verify"]);
+    edOk = await crypto.subtle.verify({ name: "Ed25519" }, keyObj, edSigBytes, domainMsg);
+    edStatus = edOk ? "PASS" : "FAIL";
+  } catch (err) {
+    if (err && (err.name === "NotSupportedError" || err.name === "TypeError")) {
+      edStatus = "UNSUPPORTED";
+      edOk = false;
+    } else {
+      edStatus = "FAIL";
+      edOk = false;
+    }
+  }
+
+  const ok = Boolean(hashOk && edStatus === "PASS");
+  const res = {
+    verified: ok,
+    hash_verified: hashOk,
+    ed25519_status: edStatus,
+    mldsa65_status: "NOT_VERIFIABLE_IN_BROWSER",
+    key_id: activePub.key_id || sigBundle.key_id || null,
+  };
+  if (!hashOk) res.error = "message_hash_mismatch";
+  else if (edStatus === "UNSUPPORTED") res.error = "webcrypto_ed25519_unsupported";
+  else if (edStatus === "FAIL") res.error = "ed25519_signature_invalid";
+  return res;
+}
+
+function checkEnvelopeKeyIds(...ids) {
+  const present = ids.filter((x) => x !== null && x !== undefined && String(x).trim() !== "").map((x) => String(x));
+  return new Set(present).size <= 1;
+}
+
+function validateIsoTimestamp(ts, label) {
+  if (typeof ts !== "string" || !ts.trim()) return { ok: false, error: `${label}: missing_timestamp` };
+  const raw = ts.trim();
+  // Strict ISO-8601 date-time with explicit timezone (Z, +/-HH:MM, or +/-HHMM)
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|([+-])(\d{2}):?(\d{2}))$/);
+  if (!m) {
+    if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}/.test(raw) && !/(Z|[+-]\d{2}:?\d{2})$/.test(raw)) {
+      return { ok: false, error: `${label}: missing_timezone` };
+    }
+    return { ok: false, error: `${label}: invalid_iso_timestamp` };
+  }
+  const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+  const hour = Number(m[4]), minute = Number(m[5]), second = Number(m[6]);
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) {
+    return { ok: false, error: `${label}: invalid_iso_timestamp` };
+  }
+  // Reject JS Date.parse silent calendar rollover (e.g. Feb 31 -> Mar 3)
+  const calCheck = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  if (
+    calCheck.getUTCFullYear() !== year ||
+    calCheck.getUTCMonth() !== month - 1 ||
+    calCheck.getUTCDate() !== day
+  ) {
+    return { ok: false, error: `${label}: invalid_calendar_date` };
+  }
+  let offsetMin = 0;
+  if (m[8] !== "Z") {
+    const oh = Number(m[10]), om = Number(m[11]);
+    if (oh > 23 || om > 59) return { ok: false, error: `${label}: invalid_timezone_offset` };
+    offsetMin = (m[9] === "+" ? 1 : -1) * (oh * 60 + om);
+  }
+  const ms = calCheck.getTime() - offsetMin * 60000;
+  if (!Number.isFinite(ms)) return { ok: false, error: `${label}: invalid_iso_timestamp` };
+  if (new Date(ms).getUTCFullYear() < 2000) return { ok: false, error: `${label}: implausibly_old_timestamp` };
+  if (ms - Date.now() > MAX_FUTURE_SKEW_MS) {
+    return { ok: false, error: `${label}: far_future_timestamp` };
+  }
+  return { ok: true };
+}
+
+function scanPiiText(text) {
+  if (!text) return { verified: true, total_matches: 0, categories: {} };
+  let masked = text
+    .replace(/\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\b/g, " <TS> ")
+    .replace(/\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b/g, " <UUID> ")
+    .replace(/\b0[xX][0-9A-Fa-f]{10,}\b|(?<![0-9A-Fa-f])[0-9A-Fa-f]{32,128}(?![0-9A-Fa-f])|\b(?=[0-9A-Fa-f]*[A-Fa-f])(?=[0-9A-Fa-f]*\d)[0-9A-Fa-f]{16,128}\b/g, " <HEX> ");
+
+  const patterns = [
+    ["abha", /(?<!\d)\d{2}[\s-]\d{4}[\s-]\d{4}[\s-]\d{4}(?!\d)/g],
+    ["abha", /(?<!\d)(?<!\d\.)\d{14}(?!\d)/g],
+    ["aadhaar", /(?<!\d)[2-9]\d{3}[\s-]\d{4}[\s-]\d{4}(?!\d)/g],
+    ["aadhaar", /(?<!\d)(?<!\d\.)[2-9]\d{11}(?!\d)/g],
+    ["indian_mobile", /(?<!\d)(?<!\d\.)(?:\+91[\s-]?[6-9]\d{4}[\s-]?\d{5}|(?:\+91[\s-]?)?[6-9]\d{9})(?!\d)/g],
+    ["email", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g],
+    ["pan", /(?<![0-9A-Za-z])[A-Z]{5}\d{4}[A-Z](?![0-9A-Za-z])/g],
+  ];
+
+  const occupied = [];
+  const counts = {};
+  const overlaps = (s, e) => occupied.some(([a, b]) => !(e <= a || s >= b));
+
+  for (const [cat, re] of patterns) {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(masked)) !== null) {
+      const s = m.index;
+      const e = s + m[0].length;
+      if (overlaps(s, e)) continue;
+      occupied.push([s, e]);
+      counts[cat] = (counts[cat] || 0) + 1;
+    }
+  }
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  return { verified: total === 0, total_matches: total, categories: counts };
+}
+
+function findPlaceholderMarkers(bundle) {
+  const lower = JSON.stringify(bundle).toLowerCase();
+  const found = [];
+  for (const m of PLACEHOLDER_MARKERS) {
+    if (lower.includes(m)) found.push(m);
+  }
+  for (const [digest, label] of Object.entries(PLACEHOLDER_SHA256)) {
+    if (lower.includes(digest)) found.push(label);
+  }
+  return found;
+}
+
+/* ============================================================================
+ * 4. Full Bundle Verification Engine
+ * ============================================================================ */
+
+async function verifyBundle(bundle, externalKeyObj, opts) {
+  const t0 = performance.now();
+  const allowSelfAttested = Boolean(opts && opts.allowSelfAttested);
+  const strict = Boolean(opts && opts.strict);
+  const warnings = [];
+  const checks = {};
+  let overallOk = true;
+
+  if (!bundle || typeof bundle !== "object" || Array.isArray(bundle)) {
+    return {
+      oathward_verifier: VERIFIER_VERSION,
+      verified_at_utc: new Date().toISOString(),
+      overall_verified: false,
+      trust_mode: "invalid_bundle",
+      strict,
+      error: "invalid_bundle_type",
+      webcrypto_ed25519_status: "N/A",
+      mldsa65_status: "NOT_VERIFIABLE_IN_BROWSER",
+      elapsed_ms: Math.round(performance.now() - t0),
+      checks_run: 0,
+      checks_passed: 0,
+      warnings: [],
+      checks: {},
+    };
+  }
+
+  const contentKeys = [
+    "zk_compliance_dp_proof",
+    "worm_ledger_entries",
+    "c2pa_manifest",
+    "miau_certificate",
+    "sanitized_samples",
+  ];
+  if (!contentKeys.some((k) => Object.prototype.hasOwnProperty.call(bundle, k))) {
+    return {
+      oathward_verifier: VERIFIER_VERSION,
+      verified_at_utc: new Date().toISOString(),
+      overall_verified: false,
+      trust_mode: externalKeyObj ? "pinned_trusted_key" : "missing_trusted_key",
+      strict,
+      error: "empty_bundle",
+      webcrypto_ed25519_status: "N/A",
+      mldsa65_status: "NOT_VERIFIABLE_IN_BROWSER",
+      elapsed_ms: Math.round(performance.now() - t0),
+      checks_run: 0,
+      checks_passed: 0,
+      warnings: [],
+      checks: {},
+    };
+  }
+
+  // Honest browser PQ capability note
+  warnings.push("ML-DSA-65 (NIST FIPS 204) post-quantum signatures cannot be natively verified in browser WebCrypto; run oathward_verify.py for full hybrid PQ verification.");
+
+  // 4.1 Key Trust & Key-ID check
+  let pinnedKey = null;
+  let trustMode = "missing_trusted_key";
+  let trustCheck;
+  const embedded = bundle && typeof bundle.trusted_public_key === "object" ? bundle.trusted_public_key : null;
+
+  if (externalKeyObj !== null) {
+    const extVal = validatePublicKey(externalKeyObj);
+    if (!extVal.ok) {
+      trustMode = "invalid_trusted_key";
+      trustCheck = { verified: false, trust_mode: trustMode, error: extVal.error };
+    } else {
+      pinnedKey = extVal.key;
+      trustMode = "pinned_trusted_key";
+      if (embedded) {
+        const m = keysMatch(pinnedKey, embedded);
+        trustCheck = m.ok
+          ? { verified: true, trust_mode: trustMode, key_id: pinnedKey.key_id || null }
+          : { verified: false, trust_mode: trustMode, error: m.error, pinned_key_id: pinnedKey.key_id, bundle_key_id: embedded.key_id };
+      } else {
+        trustCheck = { verified: true, trust_mode: trustMode, key_id: pinnedKey.key_id || null };
+      }
+    }
+  } else if (embedded) {
+    const embVal = validatePublicKey(embedded);
+    trustMode = "self_attested_untrusted";
+    if (!allowSelfAttested) {
+      trustCheck = { verified: false, trust_mode: trustMode, error: "self_attested_key_rejected", bundle_key_id: embedded.key_id || null };
+    } else if (strict) {
+      trustCheck = { verified: false, trust_mode: trustMode, error: "self_attested_key_rejected_strict_mode", bundle_key_id: embedded.key_id || null };
+    } else if (!embVal.ok) {
+      trustCheck = { verified: false, trust_mode: trustMode, error: embVal.error };
+    } else {
+      pinnedKey = embVal.key;
+      warnings.push("SELF-ATTESTED (UNTRUSTED): verifying against bundle-embedded trusted_public_key without an external pinned key file.");
+      trustCheck = { verified: true, trust_mode: trustMode, key_id: pinnedKey.key_id || null, warning: "self_attested_untrusted" };
+    }
+  } else {
+    trustMode = "missing_trusted_key";
+    trustCheck = { verified: false, trust_mode: trustMode, error: "missing_trusted_key" };
+  }
+  checks.key_trust = trustCheck;
+  overallOk = overallOk && Boolean(trustCheck.verified);
+
+  const canVerifySigs = Boolean(pinnedKey);
+  const tsItems = [];
+
+  // 4.2 NIST P-256 ZK proofs
+  if (bundle.zk_compliance_dp_proof) {
+    const zkRes = await verifyZkBundle(bundle.zk_compliance_dp_proof);
+    checks.zk_compliance_dp_proof = zkRes;
+    overallOk = overallOk && Boolean(zkRes.verified);
+  }
+
+  // 4.3 Full-batch Merkle binding
+  if (Array.isArray(bundle.sanitized_samples) && bundle.zk_compliance_dp_proof) {
+    const zk = bundle.zk_compliance_dp_proof;
+    const pub = zk.public_statements || {};
+    const expectedRoot = String(pub.merkle_root_sha256 || "");
+    const expectedCnt = Number(pub.merkle_leaf_count || -1);
+    const batchId = String(zk.batch_id || "");
+    let computedRoot = "";
+    let batchOk = false;
+    if (bundle.sanitized_samples.length > 0) {
+      computedRoot = await computeMerkleRoot(bundle.sanitized_samples, batchId);
+      batchOk = computedRoot === expectedRoot && bundle.sanitized_samples.length === expectedCnt;
+    }
+    checks.merkle_full_batch_binding = {
+      verified: batchOk,
+      computed_merkle_root_sha256: computedRoot,
+      committed_merkle_root_sha256: expectedRoot,
+      samples_count: bundle.sanitized_samples.length,
+      committed_leaf_count: expectedCnt,
+    };
+    overallOk = overallOk && batchOk;
+  }
+
+  // 4.4 WORM Ledger hash chain + required pq_signature + Ed25519
+  let edSummary = "N/A";
+  const edStatuses = [];
+  if (Array.isArray(bundle.worm_ledger_entries)) {
+    const entries = bundle.worm_ledger_entries;
+    if (entries.length === 0) {
+      checks.worm_ledger = { verified: false, error: "empty_worm_ledger", unsigned_entries_count: 0 };
+      overallOk = false;
+    } else {
+      let prev = "0".repeat(64);
+      const unsignedSeqs = [];
+      let chainOk = true;
+      let firstErr = null;
+      let sigOkCount = 0;
+
+      for (let i = 0; i < entries.length; i++) {
+        const seq = i + 1;
+        const env = entries[i];
+        const rec = env && env.record;
+        if (!rec || typeof rec !== "object") {
+          chainOk = false;
+          firstErr = firstErr || `seq_${seq}_malformed_record`;
+          continue;
+        }
+        if (rec.seq !== seq || rec.prev_hash !== prev) {
+          chainOk = false;
+          firstErr = firstErr || `seq_${seq}_chain_broken`;
+        }
+        const calc = await sha256Hex(TE.encode(canonicalJson(rec)));
+        if (calc !== env.entry_hash) {
+          chainOk = false;
+          firstErr = firstErr || `seq_${seq}_hash_mismatch`;
+        }
+        if (rec.timestamp_ist || rec.timestamp) {
+          tsItems.push([`worm[${seq}].timestamp`, rec.timestamp_ist || rec.timestamp]);
+        }
+
+        const sig = env.pq_signature;
+        if (!sig || typeof sig !== "object" || !String(sig.ed25519_sig_b64 || "").trim() || !String(sig.mldsa65_sig_b64 || "").trim()) {
+          unsignedSeqs.push(seq);
+          firstErr = firstErr || `seq_${seq}_unsigned_worm_entry`;
+        } else if (canVerifySigs) {
+          const sr = await verifyHybridSigWebCrypto({ entry_hash: calc, record: rec }, sig, pinnedKey);
+          edStatuses.push(sr.ed25519_status);
+          if (sr.verified) sigOkCount++;
+          else {
+            chainOk = false;
+            firstErr = firstErr || `seq_${seq}_${sr.error || "signature_invalid"}`;
+          }
+        } else {
+          chainOk = false;
+          firstErr = firstErr || trustCheck.error || "missing_trusted_key";
+        }
+        prev = calc;
+      }
+
+      const wormOk = chainOk && unsignedSeqs.length === 0;
+      checks.worm_ledger = {
+        verified: wormOk,
+        entries_total: entries.length,
+        signatures_verified_ed25519: sigOkCount,
+        unsigned_entries_count: unsignedSeqs.length,
+        unsigned_seqs: unsignedSeqs,
+        error: wormOk ? null : (unsignedSeqs.length > 0 ? "unsigned_worm_entry" : firstErr),
+      };
+      overallOk = overallOk && wormOk;
+    }
+  }
+
+  // 4.5 C2PA Manifest
+  if (bundle.c2pa_manifest) {
+    const m = bundle.c2pa_manifest;
+    if (!m.claim || typeof m.claim !== "object") {
+      checks.c2pa_manifest = { verified: false, error: "malformed_c2pa_manifest" };
+      overallOk = false;
+    } else {
+      if (m.claim.created_at_ist) tsItems.push(["c2pa.created_at_ist", m.claim.created_at_ist]);
+      for (let i = 0; i < (m.claim.c2pa_actions || []).length; i++) {
+        if (m.claim.c2pa_actions[i] && m.claim.c2pa_actions[i].when) {
+          tsItems.push([`c2pa.actions[${i}].when`, m.claim.c2pa_actions[i].when]);
+        }
+      }
+      if (!canVerifySigs) {
+        checks.c2pa_manifest = { verified: false, error: trustCheck.error || "missing_trusted_key" };
+        overallOk = false;
+      } else if (!checkEnvelopeKeyIds(
+        m.key_id,
+        m.claim.key_id,
+        m.signature && m.signature.key_id,
+        pinnedKey && pinnedKey.key_id
+      )) {
+        checks.c2pa_manifest = { verified: false, error: "key_id_mismatch", ed25519_status: "FAIL", mldsa65_status: "NOT_VERIFIABLE_IN_BROWSER" };
+        edStatuses.push("FAIL");
+        overallOk = false;
+      } else {
+        const sr = await verifyHybridSigWebCrypto(m.claim, m.signature, pinnedKey);
+        edStatuses.push(sr.ed25519_status);
+        checks.c2pa_manifest = sr;
+        overallOk = overallOk && Boolean(sr.verified);
+      }
+    }
+  }
+
+  // 4.6 MIAU Erasure Certificate
+  if (bundle.miau_certificate) {
+    const c = bundle.miau_certificate;
+    if (!c.certificate || typeof c.certificate !== "object") {
+      checks.miau_certificate = { verified: false, error: "malformed_miau_certificate" };
+      overallOk = false;
+    } else {
+      if (c.certificate.erased_at_ist) tsItems.push(["miau.erased_at_ist", c.certificate.erased_at_ist]);
+      if (!canVerifySigs) {
+        checks.miau_certificate = { verified: false, error: trustCheck.error || "missing_trusted_key" };
+        overallOk = false;
+      } else if (!checkEnvelopeKeyIds(
+        c.key_id,
+        c.certificate.key_id,
+        c.signature && c.signature.key_id,
+        pinnedKey && pinnedKey.key_id
+      )) {
+        checks.miau_certificate = { verified: false, error: "key_id_mismatch", ed25519_status: "FAIL", mldsa65_status: "NOT_VERIFIABLE_IN_BROWSER" };
+        edStatuses.push("FAIL");
+        overallOk = false;
+      } else {
+        const sr = await verifyHybridSigWebCrypto(c.certificate, c.signature, pinnedKey);
+        edStatuses.push(sr.ed25519_status);
+        checks.miau_certificate = sr;
+        overallOk = overallOk && Boolean(sr.verified);
+      }
+    }
+  }
+
+  if (edStatuses.length > 0) {
+    if (edStatuses.includes("FAIL")) edSummary = "FAIL";
+    else if (edStatuses.includes("UNSUPPORTED")) {
+      edSummary = "UNSUPPORTED";
+      warnings.push("This browser does not support WebCrypto Ed25519 verification; Ed25519 signatures were NOT cryptographically verified here (never faked as PASS).");
+    } else if (edStatuses.every((s) => s === "PASS")) {
+      edSummary = "PASS";
+    } else {
+      edSummary = "PARTIAL";
+    }
+  }
+
+  // 4.7 Timestamp sanity
+  if (tsItems.length > 0) {
+    const tsErrors = [];
+    for (const [lbl, val] of tsItems) {
+      const r = validateIsoTimestamp(val, lbl);
+      if (!r.ok) tsErrors.push(r.error);
+    }
+    const tsOk = tsErrors.length === 0;
+    checks.timestamp_sanity = { verified: tsOk, timestamps_checked: tsItems.length, errors: tsErrors };
+    overallOk = overallOk && tsOk;
+  }
+
+  // 4.8 Zero-PII Sanity Scan across sanitized/public fields
+  const piiTarget = {};
+  if (bundle.sanitized_samples !== undefined) piiTarget.sanitized_samples = bundle.sanitized_samples;
+  if (bundle.c2pa_manifest && bundle.c2pa_manifest.claim) piiTarget.c2pa_claim = bundle.c2pa_manifest.claim;
+  if (bundle.miau_certificate && bundle.miau_certificate.certificate) piiTarget.miau_certificate = bundle.miau_certificate.certificate;
+  if (bundle.zk_compliance_dp_proof && bundle.zk_compliance_dp_proof.public_statements) {
+    piiTarget.zk_public_statements = bundle.zk_compliance_dp_proof.public_statements;
+  }
+  if (Array.isArray(bundle.worm_ledger_entries)) {
+    piiTarget.worm_records = bundle.worm_ledger_entries
+      .filter((e) => e && typeof e.record === "object")
+      .map((e) => e.record);
+  }
+  const piiRes = scanPiiText(JSON.stringify(piiTarget));
+  checks.zero_pii_sanity = piiRes;
+  overallOk = overallOk && Boolean(piiRes.verified);
+
+  // 4.9 Hardcoded placeholder markers check
+  const placeholders = findPlaceholderMarkers(bundle);
+  if (placeholders.length > 0) {
+    warnings.push(`Hardcoded placeholder marker detected: ${placeholders.join(", ")}`);
+  }
+  const placeholderOk = strict ? placeholders.length === 0 : true;
+  checks.placeholder_sanity = { verified: placeholderOk, markers_found: placeholders };
+  if (strict && placeholders.length > 0) overallOk = false;
+
+  if (strict && trustMode !== "pinned_trusted_key") overallOk = false;
+
+  const elapsedMs = Math.round(performance.now() - t0);
+  const checkKeys = Object.keys(checks);
+  const passedCount = checkKeys.filter((k) => Boolean(checks[k].verified)).length;
+
+  return {
+    oathward_verifier: VERIFIER_VERSION,
+    verified_at_utc: new Date().toISOString(),
+    overall_verified: Boolean(overallOk && checkKeys.length > 0),
+    trust_mode: trustMode,
+    strict,
+    webcrypto_ed25519_status: edSummary,
+    mldsa65_status: "NOT_VERIFIABLE_IN_BROWSER",
+    elapsed_ms: elapsedMs,
+    checks_run: checkKeys.length,
+    checks_passed: passedCount,
+    warnings,
+    checks,
+  };
+}
+
+/* ============================================================================
+ * 5. UI Wiring & Rendering
+ * ============================================================================ */
+
+const state = {
+  bundleObj: null,
+  bundleName: "",
+  keyObj: null,
+  keyName: "",
+  lastReport: null,
+};
+
+const el = (id) => document.getElementById(id);
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function showError(msg) {
+  el("errorBannerDesc").textContent = msg;
+  el("errorBanner").classList.add("show", "fail");
+}
+
+function clearError() {
+  el("errorBanner").classList.remove("show", "fail");
+}
+
+function updateButtons() {
+  el("btnVerify").disabled = !state.bundleObj;
+  el("btnExport").disabled = !state.lastReport;
+}
+
+async function readJsonFile(file) {
+  const txt = await file.text();
+  return JSON.parse(txt);
+}
+
+function bindDropzone(zoneId, inputId, onFile) {
+  const zone = el(zoneId);
+  const input = el(inputId);
+
+  input.addEventListener("change", () => {
+    if (input.files && input.files[0]) onFile(input.files[0]);
+  });
+  ["dragenter", "dragover"].forEach((ev) => {
+    zone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      zone.classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach((ev) => {
+    zone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      zone.classList.remove("dragover");
+    });
+  });
+  zone.addEventListener("drop", (e) => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) onFile(file);
+  });
+}
+
+bindDropzone("dzBundle", "fileBundle", async (file) => {
+  clearError();
+  try {
+    state.bundleObj = await readJsonFile(file);
+    state.bundleName = file.name;
+    state.lastReport = null;
+    el("dzBundle").classList.add("loaded");
+    const fn = el("bundleFileName");
+    fn.textContent = `Loaded: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    fn.classList.remove("hidden");
+    updateButtons();
+  } catch (err) {
+    state.bundleObj = null;
+    state.bundleName = "";
+    state.lastReport = null;
+    el("fileBundle").value = "";
+    el("dzBundle").classList.remove("loaded");
+    el("bundleFileName").classList.add("hidden");
+    showError(`Could not parse ${file.name} as valid JSON: ${err.message}`);
+    updateButtons();
+  }
+});
+
+bindDropzone("dzKey", "fileKey", async (file) => {
+  clearError();
+  try {
+    state.keyObj = await readJsonFile(file);
+    state.keyName = file.name;
+    state.lastReport = null;
+    el("dzKey").classList.add("loaded");
+    const fn = el("keyFileName");
+    fn.textContent = `Loaded: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    fn.classList.remove("hidden");
+    updateButtons();
+  } catch (err) {
+    state.keyObj = null;
+    state.keyName = "";
+    state.lastReport = null;
+    el("fileKey").value = "";
+    el("dzKey").classList.remove("loaded");
+    el("keyFileName").classList.add("hidden");
+    showError(`Could not parse trusted key ${file.name} as valid JSON: ${err.message}`);
+    updateButtons();
+  }
+});
+
+el("btnClear").addEventListener("click", () => {
+  state.bundleObj = null;
+  state.bundleName = "";
+  state.keyObj = null;
+  state.keyName = "";
+  state.lastReport = null;
+  el("fileBundle").value = "";
+  el("fileKey").value = "";
+  el("dzBundle").classList.remove("loaded");
+  el("dzKey").classList.remove("loaded");
+  el("bundleFileName").classList.add("hidden");
+  el("keyFileName").classList.add("hidden");
+  el("resultsSection").classList.add("hidden");
+  el("trustBanner").classList.remove("show", "pass", "warn", "fail");
+  clearError();
+  updateButtons();
+});
+
+el("btnExport").addEventListener("click", () => {
+  if (!state.lastReport) return;
+  const blob = new Blob([JSON.stringify(state.lastReport, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `oathward_verification_report_${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+el("btnVerify").addEventListener("click", async () => {
+  if (!state.bundleObj) return;
+  clearError();
+  const btn = el("btnVerify");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Verifying...';
+  try {
+    // Allow paint before BigInt P-256 scalar math
+    await new Promise((r) => setTimeout(r, 20));
+    const report = await verifyBundle(state.bundleObj, state.keyObj, {
+      allowSelfAttested: el("optAllowSelfAttested").checked,
+      strict: el("optStrict").checked,
+    });
+    state.lastReport = report;
+    renderReport(report);
+  } catch (err) {
+    showError(`Verification crashed unexpectedly: ${err.message}`);
+  } finally {
+    btn.textContent = "Verify Bundle";
+    updateButtons();
+  }
+});
+
+function formatCheckDetail(name, c) {
+  const parts = [];
+  if (name === "key_trust") {
+    parts.push(`trust_mode=${c.trust_mode}`);
+    if (c.key_id) parts.push(`key_id=${c.key_id}`);
+    if (c.pinned_key_id && c.bundle_key_id) parts.push(`pinned=${c.pinned_key_id} vs bundle=${c.bundle_key_id}`);
+    if (c.error) parts.push(`error=${c.error}`);
+  } else if (name === "zk_compliance_dp_proof") {
+    if (typeof c.statements_verified_count === "number") parts.push(`${c.statements_verified_count}/6 P-256 & Merkle statements`);
+    if (c.error) parts.push(`error=${c.error}`);
+  } else if (name === "merkle_full_batch_binding") {
+    parts.push(`samples=${c.samples_count}/${c.committed_leaf_count}`);
+    if (c.computed_merkle_root_sha256) parts.push(`root=${c.computed_merkle_root_sha256.slice(0, 16)}…`);
+  } else if (name === "worm_ledger") {
+    if (typeof c.entries_total === "number") parts.push(`entries=${c.entries_total}`);
+    if (typeof c.signatures_verified_ed25519 === "number") parts.push(`ed25519_ok=${c.signatures_verified_ed25519}`);
+    parts.push(`unsigned=${c.unsigned_entries_count || 0}${(c.unsigned_seqs || []).length ? " [" + c.unsigned_seqs.join(",") + "]" : ""}`);
+    if (c.error) parts.push(`error=${c.error}`);
+  } else if (name === "c2pa_manifest" || name === "miau_certificate") {
+    if (c.ed25519_status) parts.push(`Ed25519=${c.ed25519_status}`);
+    if (c.mldsa65_status) parts.push(`ML-DSA-65=${c.mldsa65_status}`);
+    if (c.key_id) parts.push(`key_id=${c.key_id}`);
+    if (c.error) parts.push(`error=${c.error}`);
+  } else if (name === "timestamp_sanity") {
+    parts.push(`checked=${c.timestamps_checked}`);
+    if ((c.errors || []).length) parts.push(`errors=${c.errors.join("; ")}`);
+  } else if (name === "zero_pii_sanity") {
+    parts.push(`matches=${c.total_matches}`);
+    const cats = Object.entries(c.categories || {});
+    if (cats.length) parts.push(`(${cats.map(([k, v]) => `${k}:${v}`).join(", ")})`);
+  } else if (name === "placeholder_sanity") {
+    const m = c.markers_found || [];
+    parts.push(m.length ? `found=${m.join(", ")}` : "none detected");
+  }
+  return parts.join(" | ");
+}
+
+function renderReport(report) {
+  // Trust banner
+  const tb = el("trustBanner");
+  tb.className = "banner show";
+  if (report.trust_mode === "pinned_trusted_key" && report.checks.key_trust.verified) {
+    tb.classList.add("pass");
+    el("trustBannerTag").textContent = "PINNED TRUSTED KEY";
+    el("trustBannerTitle").textContent = "Anchored to external trusted public key";
+    el("trustBannerDesc").textContent = `Key ID ${report.checks.key_trust.key_id || "(unspecified)"} loaded from ${state.keyName} matches bundle signatures.`;
+  } else if (report.trust_mode === "self_attested_untrusted" && report.checks.key_trust.verified) {
+    tb.classList.add("warn");
+    el("trustBannerTag").textContent = "SELF-ATTESTED (UNTRUSTED)";
+    el("trustBannerTitle").textContent = "No external trusted key pinned — demo verification only";
+    el("trustBannerDesc").textContent = "A bundle carrying its own key proves internal consistency, NOT issuer authenticity. Load node_public_key.json to pin trust.";
+  } else {
+    tb.classList.add("fail");
+    el("trustBannerTag").textContent = "UNTRUSTED / KEY ERROR";
+    el("trustBannerTitle").textContent = "Trusted key verification failed";
+    el("trustBannerDesc").textContent = `Reason: ${report.checks.key_trust.error || report.trust_mode}. Provide an external node_public_key.json (or enable self-attested demo mode with strict mode off).`;
+  }
+
+  // KPIs
+  const ov = el("kpiOverall");
+  ov.textContent = report.overall_verified ? "PASS" : "FAIL";
+  ov.className = "kpi-value " + (report.overall_verified ? "pass" : "fail");
+  el("kpiOverallSub").textContent = report.strict ? "Strict Mode ON" : "Strict Mode OFF";
+
+  const tm = el("kpiTrust");
+  if (report.trust_mode === "pinned_trusted_key" && report.checks.key_trust.verified) {
+    tm.textContent = "PINNED";
+    tm.className = "kpi-value pass";
+  } else if (report.trust_mode === "self_attested_untrusted" && report.checks.key_trust.verified) {
+    tm.textContent = "UNTRUSTED";
+    tm.className = "kpi-value warn";
+  } else {
+    tm.textContent = "REJECTED";
+    tm.className = "kpi-value fail";
+  }
+  el("kpiKeyId").textContent = (report.checks.key_trust && (report.checks.key_trust.key_id || report.checks.key_trust.bundle_key_id)) || "No key_id";
+
+  const kc = el("kpiChecks");
+  kc.textContent = `${report.checks_passed}/${report.checks_run}`;
+  kc.className = "kpi-value " + (report.checks_passed === report.checks_run ? "pass" : "fail");
+  el("kpiTiming").textContent = `Verified in ${report.elapsed_ms} ms`;
+
+  const ed = el("kpiEd");
+  ed.textContent = report.webcrypto_ed25519_status;
+  ed.className = "kpi-value " + (
+    report.webcrypto_ed25519_status === "PASS" ? "pass" :
+    report.webcrypto_ed25519_status === "UNSUPPORTED" ? "warn" :
+    report.webcrypto_ed25519_status === "N/A" ? "" : "fail"
+  );
+
+  // Scorecard table
+  const tbody = el("scorecardBody");
+  tbody.innerHTML = "";
+  const friendlyNames = {
+    key_trust: "Key Trust & Key-ID",
+    zk_compliance_dp_proof: "ZK Compliance & zk-DP (P-256)",
+    merkle_full_batch_binding: "Full-Batch Merkle Root Binding",
+    worm_ledger: "WORM Hash Chain & Signatures",
+    c2pa_manifest: "C2PA Media Provenance",
+    miau_certificate: "MIAU Erasure Certificate",
+    timestamp_sanity: "ISO-8601 Timestamp Sanity",
+    zero_pii_sanity: "Zero-PII Sanity Scan",
+    placeholder_sanity: "Placeholder Marker Check",
+  };
+  el("scorecardMeta").textContent = `${report.checks_run} checks evaluated · ${state.bundleName}`;
+
+  for (const [key, data] of Object.entries(report.checks)) {
+    const tr = document.createElement("tr");
+    const isWarnPlaceholder = key === "placeholder_sanity" && data.verified && (data.markers_found || []).length > 0;
+    const isWarnTrust = key === "key_trust" && data.verified && data.trust_mode === "self_attested_untrusted";
+    const badgeCls = !data.verified ? "fail" : (isWarnPlaceholder || isWarnTrust) ? "warn" : "pass";
+    const badgeTxt = !data.verified ? "FAIL" : (isWarnPlaceholder || isWarnTrust) ? "WARN" : "PASS";
+    tr.innerHTML = `
+      <td class="mono">${escapeHtml(friendlyNames[key] || key)}</td>
+      <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
+      <td class="detail-small">${escapeHtml(formatCheckDetail(key, data))}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  // ZK sub-cards
+  const zk = report.checks.zk_compliance_dp_proof;
+  if (zk && typeof zk.k_ok === "boolean") {
+    el("zkCard").classList.remove("hidden");
+    el("zkMeta").textContent = `${zk.statements_verified_count}/6 verified via Fiat-Shamir & Pedersen commitments`;
+    const items = [
+      ["k-Anonymity Range", "20-bit bit-OR proof", zk.k_ok],
+      ["l-Diversity Range", "20-bit bit-OR proof", zk.l_ok],
+      ["Zero PII Leaks", "Schnorr knowledge-of-0", zk.zero_leak_ok],
+      ["zk-DP Budget", "20-bit ε ≤ ceiling", zk.zk_dp_ok],
+      ["Fairness Delta", "20-bit Δ ≤ threshold", zk.fairness_ok],
+      ["Merkle Inclusion", "Domain-separated SHA-256", zk.merkle_ok],
+    ];
+    el("zkGrid").innerHTML = items.map(([title, sub, ok]) => `
+      <div class="zk-item">
+        <div>
+          <div class="zk-name">${escapeHtml(title)}</div>
+          <div class="zk-sub">${escapeHtml(sub)}</div>
+        </div>
+        <span class="badge ${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span>
+      </div>
+    `).join("");
+  } else {
+    el("zkCard").classList.add("hidden");
+  }
+
+  // Warnings
+  if (report.warnings.length > 0) {
+    el("warningsCard").classList.remove("hidden");
+    el("warningsMeta").textContent = `${report.warnings.length} note(s)`;
+    el("warningsBody").innerHTML = report.warnings.map((w) => `
+      <tr>
+        <td style="width:90px"><span class="badge warn">WARN</span></td>
+        <td class="detail-small">${escapeHtml(w)}</td>
+      </tr>
+    `).join("");
+  } else {
+    el("warningsCard").classList.add("hidden");
+  }
+
+  el("jsonView").textContent = JSON.stringify(report, null, 2);
+  el("resultsSection").classList.remove("hidden");
+}
+</script>
+</body>
+</html>

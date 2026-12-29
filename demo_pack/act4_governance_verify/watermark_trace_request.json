@@ -1,0 +1,31 @@
+{
+  "note": "Shuffled & 65%-subsampled dark-web leak dataset embedded with recipient watermark RES-02.",
+  "expected_culprit": "RES-02",
+  "candidates": [
+    "RES-01",
+    "RES-02",
+    "RES-03",
+    "RES-04"
+  ],
+  "demo_watermark_secret_utf8": "oathward-stage-demo-watermark-key",
+  "embed_meta": {
+    "scheme": "v2_multicolumn_qim_tardos",
+    "recipient_id": "RES-02",
+    "rows_watermarked": 80,
+    "bits_embedded": 80,
+    "numeric_field": "hba1c",
+    "columns_watermarked": [
+      "hba1c"
+    ],
+    "column_row_counts": {
+      "hba1c": 80
+    },
+    "header_order_watermarked": false,
+    "max_clinical_perturbation": 0.01,
+    "column_max_perturbations": {
+      "hba1c": 0.01
+    },
+    "watermark_fingerprint": "328658b92f7d729491f6caed"
+  },
+  "leaked_records_count": 52
+}
