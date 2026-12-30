@@ -2,9 +2,9 @@
 # Lightweight cloud-preview stack keeping cold boot well under 512 MB RAM (OATHWARD_WARMUP=0).
 # Full air-gapped ONNX neural models (IndicConformer-KN, PP-OCRv3 HI/KN, Whisper, XLM-R NER)
 # run via local/Docker deployments with `requirements-oathward.txt` and `tools/download_models.py`.
-cryptography==50.0.1
+cryptography==51.0.1
 PyYAML==6.0.5
-regex==2026.9.29
+regex==2026.12.28
 phonenumbers==9.0.46
 numpy==2.4.6
 scipy==1.18.1
