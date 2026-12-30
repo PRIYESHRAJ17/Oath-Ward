@@ -18,5 +18,17 @@ services:
         value: "0"
       - key: OATHWARD_AIRGAP
         value: "0"
+      - key: CORS_ALLOW_ORIGIN
+        value: "https://oath-ward.vercel.app,http://localhost:3000,http://127.0.0.1:3000"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+      - key: NUMEXPR_NUM_THREADS
+        value: "1"
+      - key: PYTHONUNBUFFERED
+        value: "1"
       - key: RAKSHA_SECRET
         generateValue: true

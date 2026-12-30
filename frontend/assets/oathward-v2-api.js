@@ -9,6 +9,10 @@
  */
 
 const API_KEY_STORAGE_KEY = 'oathward:apiKey';
+const RENDER_API_BASE =
+  typeof window !== 'undefined' && window.location && /vercel\.app$/i.test(window.location.hostname)
+    ? 'https://oath-ward-api.onrender.com'
+    : '';
 
 export function getStoredApiKey() {
   try {
@@ -34,15 +38,18 @@ export function setStoredApiKey(key) {
 }
 
 function buildUrl(path, query) {
-  if (!query || typeof query !== 'object') return path;
+  const basePath = RENDER_API_BASE && typeof path === 'string' && path.startsWith('/api/')
+    ? `${RENDER_API_BASE}${path}`
+    : path;
+  if (!query || typeof query !== 'object') return basePath;
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(query)) {
     if (v === undefined || v === null || v === '') continue;
     params.append(k, String(v));
   }
   const qs = params.toString();
-  if (!qs) return path;
-  return `${path}${path.includes('?') ? '&' : '?'}${qs}`;
+  if (!qs) return basePath;
+  return `${basePath}${basePath.includes('?') ? '&' : '?'}${qs}`;
 }
 
 function nowMs() {
@@ -72,7 +79,9 @@ export async function apiV2Fetch(
   };
   if (resolvedKey) {
     headers['X-API-Key'] = resolvedKey;
-    headers['X-OathWard-Key'] = resolvedKey;
+    if (!RENDER_API_BASE) {
+      headers['X-OathWard-Key'] = resolvedKey;
+    }
   }
 
   const hasBody = body !== null && body !== undefined && upperMethod !== 'GET' && upperMethod !== 'HEAD';
@@ -80,62 +89,75 @@ export async function apiV2Fetch(
     headers['Content-Type'] = 'application/json';
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
   const t0 = nowMs();
 
-  try {
-    const resp = await fetch(url, {
-      method: upperMethod,
-      headers,
-      body: hasBody ? JSON.stringify(body) : undefined,
-      signal: controller.signal,
-    });
-    const elapsedMs = Math.round((nowMs() - t0) * 100) / 100;
-    const rawText = await resp.text();
-    let data = null;
-    if (rawText) {
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        data = { raw: rawText };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const resp = await fetch(url, {
+        method: upperMethod,
+        headers,
+        body: hasBody ? JSON.stringify(body) : undefined,
+        signal: controller.signal,
+      });
+      const elapsedMs = Math.round((nowMs() - t0) * 100) / 100;
+      const rawText = await resp.text();
+      let data = null;
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          data = { raw: rawText };
+        }
       }
-    }
 
-    const offline = resp.status === 502 && Boolean(data && data.offline);
-    const bodyOk = data && typeof data === 'object' && 'ok' in data ? data.ok !== false : true;
-    const ok = resp.ok && bodyOk && !offline;
-    let error = null;
-    if (!ok) {
-      error =
-        (data && typeof data === 'object' && (data.error || data.detail || data.message)) ||
-        `HTTP ${resp.status}`;
-      error = String(error);
-    }
+      if (attempt === 0 && (resp.status === 502 || resp.status === 503)) {
+        clearTimeout(timer);
+        await new Promise((r) => setTimeout(r, 2000));
+        continue;
+      }
 
-    return {
-      ok,
-      status: resp.status,
-      elapsedMs,
-      data,
-      error,
-      offline,
-    };
-  } catch (err) {
-    const elapsedMs = Math.round((nowMs() - t0) * 100) / 100;
-    const isAbort = Boolean(err && err.name === 'AbortError');
-    return {
-      ok: false,
-      status: 0,
-      elapsedMs,
-      data: null,
-      error: isAbort
-        ? `Request timed out after ${timeoutMs} ms.`
-        : `Oath Ward API unavailable (${err?.message || 'network error'}).`,
-      offline: !isAbort,
-    };
-  } finally {
-    clearTimeout(timer);
+      const offline = resp.status === 502 && Boolean(data && data.offline);
+      const bodyOk = data && typeof data === 'object' && 'ok' in data ? data.ok !== false : true;
+      const ok = resp.ok && bodyOk && !offline;
+      let error = null;
+      if (!ok) {
+        error =
+          (data && typeof data === 'object' && (data.error || data.detail || data.message)) ||
+          `HTTP ${resp.status}`;
+        error = String(error);
+      }
+
+      return {
+        ok,
+        status: resp.status,
+        elapsedMs,
+        data,
+        error,
+        offline,
+      };
+    } catch (err) {
+      const isAbort = Boolean(err && err.name === 'AbortError');
+      if (attempt === 0 && !isAbort) {
+        clearTimeout(timer);
+        await new Promise((r) => setTimeout(r, 2000));
+        continue;
+      }
+      const elapsedMs = Math.round((nowMs() - t0) * 100) / 100;
+      return {
+        ok: false,
+        status: 0,
+        elapsedMs,
+        data: null,
+        error: isAbort
+          ? `Request timed out after ${timeoutMs} ms.`
+          : `Oath Ward API unavailable (${err?.message || 'network error'}).`,
+        offline: !isAbort,
+      };
+    } finally {
+      clearTimeout(timer);
+    }
   }
 }
 

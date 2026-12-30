@@ -5,6 +5,11 @@
  */
 
 const DYNAMIC_CANVAS_ITEMS = [];
+const RENDER_API_BASE =
+  typeof window !== 'undefined' && window.location && /vercel\.app$/i.test(window.location.hostname)
+    ? 'https://oath-ward-api.onrender.com'
+    : '';
+const resolveApiUrl = (p) => (RENDER_API_BASE && typeof p === 'string' && p.startsWith('/api/') ? `${RENDER_API_BASE}${p}` : p);
 let fontHookInstalled = false;
 
 function scheduleFontRefresh(drawFn, tex) {
@@ -28,7 +33,7 @@ async function fetchJson(url, options = {}, timeoutMs = 90000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const resp = await fetch(url, {
+    const resp = await fetch(resolveApiUrl(url), {
       ...options,
       signal: controller.signal,
       headers: {
@@ -76,10 +81,10 @@ export const secretWardsApi = {
     }, 120000);
   },
   getBundleUrl(runId) {
-    return `/api/outputs/${encodeURIComponent(runId)}/bundle.zip`;
+    return resolveApiUrl(`/api/outputs/${encodeURIComponent(runId)}/bundle.zip`);
   },
   getReportUrl(runId) {
-    return `/api/outputs/${encodeURIComponent(runId)}/report.json`;
+    return resolveApiUrl(`/api/outputs/${encodeURIComponent(runId)}/report.json`);
   },
 };
 
