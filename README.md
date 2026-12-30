@@ -19,8 +19,10 @@
 
 ## Live Preview & Release Film
 
-- **Instant Demo — Command Console:** [https://oath-ward.vercel.app/console](https://oath-ward.vercel.app/console) *(all 42 `/api/v2/*` endpoints across 10 workspaces)*
-- **Interactive 3D Tour — Sovereign City Showcase:** [https://oath-ward.vercel.app](https://oath-ward.vercel.app) *(scroll-driven WebGL hospital city tour)*
+- **Instant Demo :** [https://oath-ward.vercel.app](https://oath-ward.vercel.app)
+
+- **Command Console:** [https://oath-ward.vercel.app/console](https://oath-ward.vercel.app/console) *(all 42 `/api/v2/*` endpoints across 10 workspaces)*
+
 - **Zero-Network Offline Verifier:** [https://oath-ward.vercel.app/offline-verifier](https://oath-ward.vercel.app/offline-verifier) *(browser verifier with `CSP: connect-src 'none'`)*
 - **Live Cloud API (Render):** [https://oath-ward-api.onrender.com/api/v2/health](https://oath-ward-api.onrender.com/api/v2/health)
 - **Launch Film (`v1.0.0` Release Asset, 1080p H.264/AAC):** [Download / Stream `OathWard_Launch_Film.mp4`](https://github.com/PRIYESHRAJ17/Oath-Ward/releases/download/v1.0.0/OathWard_Launch_Film.mp4)
