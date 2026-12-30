@@ -3,7 +3,7 @@
 # Full air-gapped ONNX neural models (IndicConformer-KN, PP-OCRv3 HI/KN, Whisper, XLM-R NER)
 # run via local/Docker deployments with `requirements-oathward.txt` and `tools/download_models.py`.
 cryptography==50.0.1
-PyYAML==6.0.3
+PyYAML==6.0.5
 regex==2026.9.29
 phonenumbers==9.0.46
 numpy==2.4.6
