@@ -136,7 +136,7 @@ Downloadable directly from [GitHub Releases `v1.0.0`](https://github.com/PRIYESH
 
 | Artifact | Purpose |
 | :--- | :--- |
-| [`OathWard_Launch_Film.mp4`](https://github.com/PRIYESHRAJ17/Oath-Ward/releases/download/v1.0.0/OathWard_Launch_Film.mp4) | 1080p H.264/AAC launch film (136s) |
+| [`OathWard_Launch_Film.mp4`](https://github.com/PRIYESHRAJ17/Oath-Ward/releases/download/v1.0.0/OathWard_Launch_Film.mp4) | 1080p H.264/AAC launch film (117s) |
 | [`oathward_offline_verifier.html`](https://github.com/PRIYESHRAJ17/Oath-Ward/releases/download/v1.0.0/oathward_offline_verifier.html) | Standalone zero-network browser verifier |
 | [`judge_bundle.json`](https://github.com/PRIYESHRAJ17/Oath-Ward/releases/download/v1.0.0/judge_bundle.json) | Canonical PQ-signed + ZK-proven verification bundle |
 | [`node_public_key.json`](https://github.com/PRIYESHRAJ17/Oath-Ward/releases/download/v1.0.0/node_public_key.json) | Pinned hybrid `ML-DSA-65 + Ed25519` public key |
@@ -145,7 +145,11 @@ Downloadable directly from [GitHub Releases `v1.0.0`](https://github.com/PRIYESH
 
 ## Repository Docs & Licensing
 
-- **Team:** Knight Rebels
+- **Built by Knight Rebels:**
+  - Priyesh Raj
+  - Shrinidhi Hebbar
+  - Yuktha S
+  - Mokshi R
 - **License:** [Apache-2.0](LICENSE)
 - **Security Policy:** [`SECURITY.md`](SECURITY.md) · **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - **API Specs:** [`docs/OATHWARD_API_V2_OPENAPI.json`](docs/OATHWARD_API_V2_OPENAPI.json) · [`docs/OathWard_Postman_Collection.json`](docs/OathWard_Postman_Collection.json)
