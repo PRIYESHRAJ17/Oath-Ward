@@ -2054,8 +2054,7 @@ def _rs_analysis_channel(ch: Any, np: Any) -> dict[str, float]:
             "rs_s_neg_m": 0.0,
         }
 
-    groups = ch[:, :w4].reshape(-1, 4).astype(np.int16)
-    total = float(groups.shape[0])
+    total = float(h * (w4 // 4))
 
     def _f(g: Any) -> Any:
         return np.abs(g[:, 1] - g[:, 0]) + np.abs(g[:, 2] - g[:, 1]) + np.abs(g[:, 3] - g[:, 2])
@@ -2066,7 +2065,7 @@ def _rs_analysis_channel(ch: Any, np: Any) -> dict[str, float]:
     def _f_neg1(g: Any) -> Any:
         return np.where((g & 1) == 0, g - 1, g + 1)
 
-    def _rs_counts(base_g: Any) -> tuple[float, float, float, float]:
+    def _rs_counts_chunk(base_g: Any) -> tuple[int, int, int, int]:
         f_orig = _f(base_g)
         g_m = base_g.copy()
         g_m[:, 1] = _f1(g_m[:, 1])
@@ -2078,14 +2077,26 @@ def _rs_analysis_channel(ch: Any, np: Any) -> dict[str, float]:
         g_nm[:, 2] = _f_neg1(g_nm[:, 2])
         f_nm = _f(g_nm)
 
-        rm = float(np.sum(f_m > f_orig)) / total
-        sm = float(np.sum(f_m < f_orig)) / total
-        r_nm = float(np.sum(f_nm > f_orig)) / total
-        s_nm = float(np.sum(f_nm < f_orig)) / total
-        return rm, sm, r_nm, s_nm
+        return (
+            int(np.count_nonzero(f_m > f_orig)),
+            int(np.count_nonzero(f_m < f_orig)),
+            int(np.count_nonzero(f_nm > f_orig)),
+            int(np.count_nonzero(f_nm < f_orig)),
+        )
 
-    rm, sm, r_nm, s_nm = _rs_counts(groups)
-    rm_inv, sm_inv, r_nm_inv, s_nm_inv = _rs_counts(groups ^ 1)
+    # Chunk rows so RS steganalysis stays < 1 MB even on multi-megapixel prescription photos.
+    rm_c = sm_c = r_nm_c = s_nm_c = 0
+    rm_ic = sm_ic = r_nm_ic = s_nm_ic = 0
+    row_step = 128
+    for r0 in range(0, h, row_step):
+        g = ch[r0 : r0 + row_step, :w4].reshape(-1, 4).astype(np.int16)
+        a, b, c, d = _rs_counts_chunk(g)
+        rm_c += a; sm_c += b; r_nm_c += c; s_nm_c += d
+        a2, b2, c2, d2 = _rs_counts_chunk(g ^ 1)
+        rm_ic += a2; sm_ic += b2; r_nm_ic += c2; s_nm_ic += d2
+
+    rm, sm, r_nm, s_nm = rm_c / total, sm_c / total, r_nm_c / total, s_nm_c / total
+    rm_inv, sm_inv, r_nm_inv, s_nm_inv = rm_ic / total, sm_ic / total, r_nm_ic / total, s_nm_ic / total
 
     d0 = rm - sm
     d1 = rm_inv - sm_inv
@@ -2135,23 +2146,27 @@ def _spa_analysis_channel(ch: Any, np: Any) -> dict[str, float]:
 
     Solves 0.5*(|W|+|Z|)*p^2 + (2*|X|-P)*p + (|Y|-|X|) = 0 for LSB replacement rate p in [0, 1].
     """
-    if ch.shape[1] < 2:
+    h, w = ch.shape
+    if w < 2:
         return {"spa_embedding_rate": 0.0, "spa_xy_imbalance": 0.0}
 
-    u = ch[:, :-1].ravel().astype(np.int16)
-    v = ch[:, 1:].ravel().astype(np.int16)
-    p_total = float(u.size)
+    p_total = float(h * (w - 1))
+    x_i = y_i = w_i = z_i = 0
+    row_step = 256
+    for r0 in range(0, h, row_step):
+        sl = ch[r0 : r0 + row_step]
+        u = sl[:, :-1].ravel()
+        v = sl[:, 1:].ravel()
+        v_even = (v & 1) == 0
+        x_i += int(np.count_nonzero((v_even & (u < v)) | ((~v_even) & (u > v))))
+        y_i += int(np.count_nonzero((v_even & (u > v)) | ((~v_even) & (u < v))))
+        w_i += int(np.count_nonzero(((u >> 1) == (v >> 1)) & (u != v)))
+        z_i += int(np.count_nonzero(u == v))
 
-    v_even = (v & 1) == 0
-    x_mask = (v_even & (u < v)) | ((~v_even) & (u > v))
-    y_mask = (v_even & (u > v)) | ((~v_even) & (u < v))
-    w_mask = ((u >> 1) == (v >> 1)) & (u != v)
-    z_mask = u == v
-
-    x_cnt = float(np.sum(x_mask))
-    y_cnt = float(np.sum(y_mask))
-    w_cnt = float(np.sum(w_mask))
-    z_cnt = float(np.sum(z_mask))
+    x_cnt = float(x_i)
+    y_cnt = float(y_i)
+    w_cnt = float(w_i)
+    z_cnt = float(z_i)
 
     a_coef = 0.5 * (w_cnt + z_cnt)
     b_coef = 2.0 * x_cnt - p_total
@@ -2190,19 +2205,33 @@ def _spa_analysis_channel(ch: Any, np: Any) -> dict[str, float]:
 
 
 def _bitplane_corr(ch: Any, bit: int, np: Any) -> float:
-    plane = ((ch >> bit) & 1).astype(np.float64)
-    a = plane[:, :-1].ravel()
-    b = plane[:, 1:].ravel()
-    std_a = float(np.std(a))
-    std_b = float(np.std(b))
-    if std_a > 1e-9 and std_b > 1e-9:
-        return float(np.corrcoef(a, b)[0, 1])
-    return 1.0
+    """Exact binary Pearson correlation on horizontal lag-1 bit-plane pairs with < 1 MB RAM."""
+    h, w = ch.shape
+    if h < 1 or w < 2:
+        return 1.0
+    n_pairs = h * (w - 1)
+    sum_a = 0
+    sum_b = 0
+    sum_ab = 0
+    shift = np.uint8(bit)
+    row_step = 256
+    for r0 in range(0, h, row_step):
+        plane = np.bitwise_and(np.right_shift(ch[r0 : r0 + row_step], shift), np.uint8(1))
+        a = plane[:, :-1]
+        b = plane[:, 1:]
+        sum_a += int(np.count_nonzero(a))
+        sum_b += int(np.count_nonzero(b))
+        sum_ab += int(np.count_nonzero(np.bitwise_and(a, b)))
+    var_a = sum_a * (n_pairs - sum_a)
+    var_b = sum_b * (n_pairs - sum_b)
+    if var_a <= 0 or var_b <= 0:
+        return 1.0
+    cov = n_pairs * sum_ab - sum_a * sum_b
+    return float(cov / math.sqrt(float(var_a) * float(var_b)))
 
 
 def _analyze_single_channel(ch: Any, np: Any, *, is_alpha: bool = False) -> dict[str, Any]:
-    lsb = (ch & 1).astype(np.float64)
-    p_one = float(np.mean(lsb))
+    p_one = float(np.count_nonzero(np.bitwise_and(ch, np.uint8(1)))) / float(ch.size)
     lsb_entropy = 0.0
     if 0.0 < p_one < 1.0:
         lsb_entropy = float(-(p_one * math.log2(p_one) + (1.0 - p_one) * math.log2(1.0 - p_one)))

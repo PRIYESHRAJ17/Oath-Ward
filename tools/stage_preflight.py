@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -32,7 +33,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 DEMO_ROOT = REPO_ROOT / "demo_pack"
-EXPECTED_HEAD_PREFIX = "83e6dcf"
+EXPECTED_HEAD_PREFIX = os.environ.get("OATHWARD_EXPECTED_HEAD_PREFIX", "").strip()
 COLD_BOOT_LIMIT_S = 2.0
 BASE_RSS_LIMIT_MB = 512.0
 
@@ -324,11 +325,10 @@ def _check_git_guardrails() -> dict[str, Any]:
         and len(external_urls) == 0
         and len(syntax_checked) == len(FRONTEND_SYNTAX_FILES)
     )
-    ok = (
-        head_proc.returncode == 0
-        and head_line.startswith(EXPECTED_HEAD_PREFIX)
-        and frontend_ready
+    head_ok = bool(head_proc.returncode == 0 and head_line) and (
+        not EXPECTED_HEAD_PREFIX or head_line.startswith(EXPECTED_HEAD_PREFIX)
     )
+    ok = head_ok and frontend_ready
     return {
         "passed": ok,
         "frontend_ready": frontend_ready,

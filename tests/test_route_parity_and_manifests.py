@@ -13,7 +13,7 @@ OPENAPI_PATH = REPO_ROOT / "docs" / "OATHWARD_API_V2_OPENAPI.json"
 POSTMAN_PATH = REPO_ROOT / "docs" / "OathWard_Postman_Collection.json"
 MODELS_DIR = REPO_ROOT / "models"
 MODELS_MANIFEST_PATH = MODELS_DIR / "manifest.json"
-CLAIMS_MATRIX_PATH = REPO_ROOT / "docs" / "JUDGE_CLAIMS_MATRIX.md"
+CLAIMS_MATRIX_PATH = REPO_ROOT / "docs" / "ARCHITECTURE_PROVENANCE.md"
 STATE_PATH = REPO_ROOT / "STATE.md"
 
 
@@ -162,7 +162,7 @@ def test_judge_claims_matrix_exists_and_all_cited_paths_exist() -> None:
     cited = sorted(set(path_pattern.findall(text)))
     assert len(cited) >= 40, f"Expected broad module coverage, got only {len(cited)} cited paths"
     missing = [rel for rel in cited if not (REPO_ROOT / rel).is_file()]
-    assert missing == [], f"JUDGE_CLAIMS_MATRIX.md cites non-existent files: {missing}"
+    assert missing == [], f"ARCHITECTURE_PROVENANCE.md cites non-existent files: {missing}"
 
     # Verify every function/class/constant symbol cited in table code cells exists via AST
     missing_symbols: list[tuple[str, str]] = []
@@ -191,7 +191,7 @@ def test_judge_claims_matrix_exists_and_all_cited_paths_exist() -> None:
             for sym in re.findall(r"`([A-Za-z_][A-Za-z0-9_]*)`", seg):
                 if sym not in defs:
                     missing_symbols.append((cols[0], sym))
-    assert missing_symbols == [], f"JUDGE_CLAIMS_MATRIX.md cites missing symbols: {missing_symbols}"
+    assert missing_symbols == [], f"ARCHITECTURE_PROVENANCE.md cites missing symbols: {missing_symbols}"
 
 
 def test_readme_is_current_oathward_without_stale_59_claims() -> None:

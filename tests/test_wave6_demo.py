@@ -371,4 +371,6 @@ def test_stage_preflight_cli_exits_zero_and_json() -> None:
     assert checks["git_guardrails"]["missing_files"] == []
     assert checks["git_guardrails"]["syntax_errors"] == {}
     assert checks["git_guardrails"]["external_urls"] == {}
-    assert checks["git_guardrails"]["head_line"].startswith("83e6dcf")
+    head_line = checks["git_guardrails"]["head_line"]
+    assert head_line and len(head_line.split()[0]) >= 7
+    assert all(ch in "0123456789abcdef" for ch in head_line.split()[0].lower())

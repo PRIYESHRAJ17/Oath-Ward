@@ -947,9 +947,11 @@ a.ow-btn-primary:hover:not(:disabled) {
 .ow-kpi-val.is-crimson { color: var(--ow-crimson); }
 
 .ow-kpi-sub {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ow-text-dim);
-  line-height: 1.4;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ow-banner {

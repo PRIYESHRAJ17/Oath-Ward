@@ -431,7 +431,7 @@ def _allowed_origin(req_origin: str | None) -> str:
 
 
 def _secret_bytes() -> bytes:
-    return os.environ.get("RAKSHA_SECRET", "").encode("utf-8")
+    return (os.environ.get("OATHWARD_SECRET") or os.environ.get("RAKSHA_SECRET") or "").encode("utf-8")
 
 
 def _safe_rel_path(raw: str) -> str:

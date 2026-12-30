@@ -220,3 +220,46 @@ def test_api_server_returns_json_500_on_unhandled_v2_error(monkeypatch: pytest.M
         srv.shutdown()
         srv.server_close()
         thread.join(timeout=5)
+
+
+def test_detect_lsb_steganography_chunked_parity() -> None:
+    import math
+
+    import cv2
+    import numpy as np
+
+    from src.security.prompt_firewall import _bitplane_corr, _rs_analysis_channel, _spa_analysis_channel, detect_lsb_steganography
+
+    rng = np.random.default_rng(7)
+    arr = rng.integers(0, 256, size=(120, 140), dtype=np.uint8)
+    # Reference full-frame binary Pearson correlation
+    plane = ((arr >> 1) & 1).astype(np.float64)
+    ref_corr = float(np.corrcoef(plane[:, :-1].ravel(), plane[:, 1:].ravel())[0, 1])
+    got_corr = _bitplane_corr(arr, 1, np)
+    assert math.isclose(got_corr, ref_corr, abs_tol=1e-12)
+
+    # Verify stego sample is still detected and clean synthetic gradient is not
+    stego = cv2.imread(str(REPO_ROOT / "demo_pack" / "act5_judge_bounty" / "adversarial_lsb_stego.png"), cv2.IMREAD_GRAYSCALE)
+    assert stego is not None
+    res_stego = detect_lsb_steganography(stego)
+    assert res_stego["stego_suspected"] is True
+    assert _rs_analysis_channel(stego, np)["rs_embedding_rate"] >= 0.0
+    assert _spa_analysis_channel(stego, np)["spa_embedding_rate"] >= 0.0
+
+    yy, xx = np.mgrid[0:128, 0:128]
+    clean = ((yy + xx) % 256).astype(np.uint8)
+    assert detect_lsb_steganography(clean)["stego_suspected"] is False
+
+
+def test_oathward_secret_env_primary_with_raksha_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    import api_server
+    from src import api_v2
+
+    monkeypatch.setenv("OATHWARD_SECRET", "primary-ow-key")
+    monkeypatch.setenv("RAKSHA_SECRET", "legacy-rk-key")
+    assert api_server._secret_bytes() == b"primary-ow-key"
+    assert api_v2._secret_bytes() == b"primary-ow-key"
+
+    monkeypatch.delenv("OATHWARD_SECRET", raising=False)
+    assert api_server._secret_bytes() == b"legacy-rk-key"
+    assert api_v2._secret_bytes() == b"legacy-rk-key"

@@ -164,7 +164,7 @@ def _hkdf_sha256(ikm: bytes, info: bytes, length: int = 32, salt: bytes = b"") -
 
 def _get_master_secret(purpose: str = "general") -> bytes:
     """Derive a 32-byte key from env secrets, persisted node master key, or per-boot CSPRNG."""
-    env_secret = os.environ.get("RAKSHA_SECRET", "").strip()
+    env_secret = (os.environ.get("OATHWARD_SECRET", "").strip() or os.environ.get("RAKSHA_SECRET", "").strip())
     env_master = os.environ.get("OATHWARD_MASTER_KEY", "").strip()
     if env_secret:
         base = env_secret.encode("utf-8")
@@ -642,7 +642,7 @@ def _get_copilot() -> Any:
 
 
 def _secret_bytes() -> bytes:
-    return os.environ.get("RAKSHA_SECRET", "").encode("utf-8")
+    return (os.environ.get("OATHWARD_SECRET") or os.environ.get("RAKSHA_SECRET") or "").encode("utf-8")
 
 
 def _apply_hitl_masking(text: str, batch_id: str, queue: HITLReviewQueue) -> tuple[str, list[dict[str, Any]]]:

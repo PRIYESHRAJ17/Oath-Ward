@@ -83,7 +83,7 @@ Reproducible head-to-head evaluation against real **Microsoft Presidio (`v2.2.36
 - **Handwritten Cursive & Signatures:** General pre-trained PP-OCRv3 Devanagari/Kannada recognizers (`~9 MB` each) are not fine-tuned on hospital cursive prescriptions. Cursive regions and signatures rely on fail-closed visual blackout (`fail_closed_handwritten=True`), favoring privacy safety over partial readability.
 - **Hardware TEE Emulation:** Workstations without Intel TDX / AMD SEV-SNP / TPM 2.0 emit `"hardware_tee_present": false` and sign emulated PCR measurements with hybrid `ML-DSA-65 + Ed25519`.
 - **CPython Side-Channel Scope:** Pure-Python NIST P-256 math is algorithmically uniform but not hardware-guaranteed constant-time; production deployments should substitute audited C/Rust crypto libraries (`liboqs`, BoringSSL, Rust `p256`).
-- **Synthetic Evaluation:** Both `IndicMedPriv-3L` and multi-hospital federations run on synthetic cohorts over loopback/in-process simulation. See [`docs/JUDGE_CLAIMS_MATRIX.md`](docs/JUDGE_CLAIMS_MATRIX.md) for the full provenance table.
+- **Synthetic Evaluation:** Both `IndicMedPriv-3L` and multi-hospital federations run on synthetic cohorts over loopback/in-process simulation. See [`docs/ARCHITECTURE_PROVENANCE.md`](docs/ARCHITECTURE_PROVENANCE.md) for the full provenance table.
 
 ### Benchmark Charts
 
@@ -149,4 +149,4 @@ Downloadable directly from [GitHub Releases `v1.0.0`](https://github.com/PRIYESH
 - **License:** [Apache-2.0](LICENSE)
 - **Security Policy:** [`SECURITY.md`](SECURITY.md) · **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - **API Specs:** [`docs/OATHWARD_API_V2_OPENAPI.json`](docs/OATHWARD_API_V2_OPENAPI.json) · [`docs/OathWard_Postman_Collection.json`](docs/OathWard_Postman_Collection.json)
-- **Curated Test Assets:** [`Samples/`](Samples/README.md) · **Claims & Caveats Matrix:** [`docs/JUDGE_CLAIMS_MATRIX.md`](docs/JUDGE_CLAIMS_MATRIX.md)
+- **Curated Test Assets:** [`Samples/`](Samples/README.md) · **Architecture & Provenance Matrix:** [`docs/ARCHITECTURE_PROVENANCE.md`](docs/ARCHITECTURE_PROVENANCE.md)
