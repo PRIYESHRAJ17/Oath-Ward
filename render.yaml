@@ -28,6 +28,10 @@ services:
         value: "1"
       - key: NUMEXPR_NUM_THREADS
         value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: OATHWARD_ISOLATE_DEMO_ACTS
+        value: "1"
       - key: PYTHONUNBUFFERED
         value: "1"
       - key: RAKSHA_SECRET

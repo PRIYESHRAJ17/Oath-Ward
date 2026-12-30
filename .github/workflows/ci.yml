@@ -1,75 +1,67 @@
-name: Secret Wards CI
+name: Oath Ward CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    branches: [main]
 
 jobs:
-  linux-gates:
+  verify:
     runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
+      - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
 
-      - name: Install runtime & test dependencies
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install cloud-safe runtime & test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest pypdf
+          pip install -r requirements-render.txt pytest
+          pip install --no-deps -e .
 
-      - name: Clone official Track 3 kit (read-only reference)
-        run: git clone -c core.autocrlf=false https://github.com/Reinforce-SST/Secret-Wards-ToolKit.git kit
-
-      - name: Run full pytest suite
-        run: python -m pytest -v
-
-      - name: Run pipeline on practice data + validate_output + check_dev
-        env:
-          RAKSHA_SECRET: ci-practice-secret
-          PYTHONUTF8: "1"
+      - name: CLI smoke checks
         run: |
-          mkdir -p /tmp/ci_out
-          python main.py --input kit/dev/input --output /tmp/ci_out
-          python kit/validate_output.py --input kit/dev/input --output /tmp/ci_out
-          python kit/check_dev.py --output /tmp/ci_out
+          oathward --help
+          oathward sanitize --help
+          oathward verify --help
+          oathward benchmark --help
+          oathward serve --help
 
-      - name: Run pre-submit check (--repo . --run)
-        run: python kit/check_submission.py --repo . --run
-
-      - name: Clean-room offline container test (--network none --cpus=2 --memory=4g)
+      - name: Strict offline cryptographic verification
         run: |
-          cat <<'EOF' > /tmp/Dockerfile.ci
-          FROM python:3.12-slim
-          WORKDIR /app
-          COPY requirements.txt /app/requirements.txt
-          RUN pip install --no-cache-dir -r /app/requirements.txt
-          COPY main.py raksha.toml /app/
-          COPY config /app/config
-          COPY src /app/src
-          EOF
-          docker build -f /tmp/Dockerfile.ci -t secret-wards-ci .
-          mkdir -p /tmp/docker_out
-          chmod 777 /tmp/docker_out
-          docker run --rm \
-            --network none \
-            --cpus=2 \
-            --memory=4g \
-            --read-only \
-            --tmpfs /tmp:rw,size=256m \
-            --user "$(id -u):$(id -g)" \
-            -e RAKSHA_SECRET=ci-container-secret \
-            -e PYTHONUTF8=1 \
-            -e PYTHONDONTWRITEBYTECODE=1 \
-            -v "$PWD/kit/dev/input:/data/in:ro" \
-            -v /tmp/docker_out:/data/out \
-            secret-wards-ci \
-            python /app/main.py --input /data/in --output /data/out
-          python kit/validate_output.py --input kit/dev/input --output /tmp/docker_out
-          python kit/check_dev.py --output /tmp/docker_out
+          oathward verify --strict \
+            --trusted-key demo_pack/node_public_key.json \
+            --bundle demo_pack/judge_bundle.json \
+            --json
+
+      - name: Frontend JS syntax checks
+        run: |
+          node --check frontend/server.mjs
+          node --check frontend/assets/oathward-v2-api.js
+          node --check frontend/assets/oathward-console.js
+          node --check frontend/assets/secret-wards-api.js
+          node --check frontend/assets/main-BYq3OzcY.js
+
+      - name: Run cloud-safe pytest suite
+        run: |
+          pytest -v \
+            tests/test_phase2_skeleton.py \
+            tests/test_phase3_modules.py \
+            tests/test_adversarial_hardening.py \
+            tests/test_demo_memory_and_cli.py

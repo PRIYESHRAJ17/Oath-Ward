@@ -13,6 +13,7 @@ import binascii
 import difflib
 import hashlib
 import hmac
+import importlib.util
 import io
 import logging
 import math
@@ -293,20 +294,25 @@ class _IndicONNXTextRecognizer:
 def get_indic_ocr_status(models_dir: Path | None = None) -> dict[str, bool]:
     """Check whether offline Devanagari (HI) and Kannada (KN) ONNX OCR models are cached locally."""
     ocr_dir = (models_dir or MODELS_DIR) / "ocr_indic"
+    rapid_present = importlib.util.find_spec("rapidocr_onnxruntime") is not None
     return {
-        "rapidocr_en": True,
+        "rapidocr_en": rapid_present,
         "onnx_devanagari_hi": (ocr_dir / "devanagari_rec.onnx").is_file() and (ocr_dir / "devanagari_dict.txt").is_file(),
         "onnx_kannada_kn": (ocr_dir / "kannada_rec.onnx").is_file() and (ocr_dir / "kannada_dict.txt").is_file(),
     }
 
 
 def _get_ocr_engine() -> Any:
-    """Lazy-load offline RapidOCR ONNX engine on first multimodal call."""
+    """Lazy-load offline RapidOCR ONNX engine on first multimodal call (returns None if uninstalled)."""
     global _OCR_ENGINE
     if _OCR_ENGINE is None:
         with _OCR_LOCK:
             if _OCR_ENGINE is None:
-                from rapidocr_onnxruntime import RapidOCR
+                try:
+                    from rapidocr_onnxruntime import RapidOCR
+                except ImportError as exc:
+                    logger.debug("rapidocr_onnxruntime not installed; OCR skipped: %s", exc)
+                    return None
 
                 _OCR_ENGINE = RapidOCR()
     return _OCR_ENGINE
@@ -378,6 +384,12 @@ def run_multilingual_indic_ocr(
     Devanagari ONNX, and Kannada ONNX recognizers.
     """
     ocr = _get_ocr_engine()
+    if ocr is None:
+        return [], {
+            "rapidocr_en": False,
+            "onnx_devanagari_hi": False,
+            "onnx_kannada_kn": False,
+        }
     indic_recs = _get_indic_recognizers(models_dir=models_dir)
     active_models = {
         "rapidocr_en": True,

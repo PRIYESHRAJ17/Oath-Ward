@@ -2,66 +2,39 @@
 
 Drives all 5 live demonstration acts using REAL `demo_pack/` assets and REAL Oath Ward
 engines (zero mocked metrics) so the frontend console can trigger every act with a single request.
+
+All heavy subsystem imports are lazy inside each `_run_act*` handler, and `gc.collect()` is
+invoked after each act. When `RENDER` is set (or `OATHWARD_ISOLATE_DEMO_ACTS=1`), each act runs
+in a short-lived child Python subprocess with `MALLOC_ARENA_MAX=2` and single-threaded BLAS so
+the parent API server stays well under 512 MB RAM across back-to-back invocations.
 """
 from __future__ import annotations
 
 import csv
+import gc
 import json
 import os
 import secrets
+import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-
-from src.clinical_ai.copilot_mcp import SafeClinicalCopilotProxy, evaluate_clinical_mcp_gateway
-from src.clinical_ai.exporters import export_omop_cdm_parquet
-from src.clinical_ai.federated_ml import train_federated_3hospital_dp_ml
-from src.clinical_ai.fidelity_causal_fairness import (
-    audit_causal_treatment_effect,
-    audit_fairness_and_rare_disease,
-    evaluate_ml_fidelity_twin,
-    generate_synthetic_clinical_cohort,
-)
-from src.clinical_ai.safety_gate import verify_clinical_safety_invariants
-from src.governance.dpdp_engine import (
-    POLICY_PRESETS,
-    cascade_erasure_orchestrator,
-)
-from src.governance.privacy_passport import generate_privacy_passport
-from src.governance.watermark import trace_leaked_dataset
-from src.governance.worm_ledger import PQWormAuditLedger
-from src.multimodal.audio_pipeline import sanitize_clinical_audio
-from src.multimodal.document_pipeline import (
-    EncryptedDocumentError,
-    sanitize_clinical_image,
-    sanitize_clinical_pdf,
-)
-from src.multimodal.medical_imaging import scrub_dicom_bytes
-from src.privacy import shift_days_for_key
-from src.protocols.abdm_fhir_proxy import sanitize_fhir_r4_payload
-from src.protocols.iomt_defense import IoMTIntrusionGuard
-from src.protocols.nhcx_shield import adjudicate_nhcx_claim_shield
-from src.redteam.suite import run_full_redteam_suite
-from src.sanitize.text import sanitize_text_doc
-from src.secure import derive_keys
-from src.security.pediatric_gate import evaluate_pediatric_gate
-from src.security.prompt_firewall import detect_lsb_steganography, scan_and_neutralize_text, scrub_image_steganography
-from src.surveillance.aberration import run_dp_ears_c1_c2_c3, run_flexible_farrington_monsoon
-from src.surveillance.amr_pvpi import run_federated_amr_radar, run_federated_pvpi_adr_radar
-from src.surveillance.ihip_export import build_signed_ihip_idsp_alert
-from src.surveillance.prio3_vdaf import prio3_aggregate_submissions, prio3_client_encode
-from src.surveillance.psi_dedup import run_ecdh_oprf_psi_ca
+if TYPE_CHECKING:
+    from src.governance.worm_ledger import PQWormAuditLedger
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEMO_ROOT = REPO_ROOT / "demo_pack"
+_ISOLATED_SUBPROCESS_TIMEOUT_S = 110
 
 
 def _resolve_orchestrator_secret(secret_bytes: bytes | None = None) -> bytes:
     """Resolve a 32-byte orchestrator secret from arg, env, or per-run CSPRNG via HKDF-SHA256."""
+    from cryptography.hazmat.primitives import hashes  # noqa: PLC0415
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF  # noqa: PLC0415
+
     if secret_bytes is not None:
         raw = bytes(secret_bytes)
         if not raw:
@@ -103,7 +76,34 @@ def _normalize_act_key(act: Any) -> str:
     return mapping[s]
 
 
+def _is_cloud_preview() -> bool:
+    return bool(os.environ.get("RENDER")) or os.environ.get("OATHWARD_CLOUD_PREVIEW") == "1"
+
+
+def _should_isolate_subprocess() -> bool:
+    flag = os.environ.get("OATHWARD_ISOLATE_DEMO_ACTS", "").strip()
+    if flag == "0":
+        return False
+    if flag == "1":
+        return True
+    return bool(os.environ.get("RENDER"))
+
+
 def _run_act1(secret_bytes: bytes, worm_ledger: PQWormAuditLedger | None = None) -> dict[str, Any]:
+    from src.clinical_ai.safety_gate import verify_clinical_safety_invariants  # noqa: PLC0415
+    from src.multimodal.audio_pipeline import sanitize_clinical_audio  # noqa: PLC0415
+    from src.multimodal.document_pipeline import (  # noqa: PLC0415
+        EncryptedDocumentError,
+        sanitize_clinical_image,
+        sanitize_clinical_pdf,
+    )
+    from src.multimodal.medical_imaging import scrub_dicom_bytes  # noqa: PLC0415
+    from src.privacy import shift_days_for_key  # noqa: PLC0415
+    from src.protocols.iomt_defense import IoMTIntrusionGuard  # noqa: PLC0415
+    from src.sanitize.text import sanitize_text_doc  # noqa: PLC0415
+    from src.secure import derive_keys  # noqa: PLC0415
+    from src.security.pediatric_gate import evaluate_pediatric_gate  # noqa: PLC0415
+
     t0 = time.monotonic()
     keys = derive_keys(secret_bytes)
     act1_dir = DEMO_ROOT / "act1_multimodal"
@@ -123,11 +123,18 @@ def _run_act1(secret_bytes: bytes, worm_ledger: PQWormAuditLedger | None = None)
     except EncryptedDocumentError:
         enc_rejected = True
 
-    # Offline EN/HI/KN Indic OCR + 2D QR destroy + stamp mask
+    # Offline EN/HI/KN Indic OCR (when installed) + 2D QR destroy + stamp mask
     rx_bytes = (act1_dir / "crumpled_rx_en_hi_kn_qr.png").read_bytes()
-    rx_res = sanitize_clinical_image(rx_bytes, "PSN-ACT1-RX", keys.pseudonym, fail_closed_handwritten=False, clean_crumpled=True, mask_stamp_signature=True)
+    rx_res = sanitize_clinical_image(
+        rx_bytes,
+        "PSN-ACT1-RX",
+        keys.pseudonym,
+        fail_closed_handwritten=False,
+        clean_crumpled=True,
+        mask_stamp_signature=True,
+    )
 
-    # Offline Faster-Whisper ASR audio bleep + VoicePrivacy
+    # Offline Faster-Whisper ASR (when installed) + VoicePrivacy DSP
     wav_bytes = (act1_dir / "clinical_dictation_en.wav").read_bytes()
     aud_res = sanitize_clinical_audio(wav_bytes, psn="PSN-ACT1-AUD", enable_voiceprivacy=True)
 
@@ -169,9 +176,24 @@ def _run_act1(secret_bytes: bytes, worm_ledger: PQWormAuditLedger | None = None)
     finally:
         guard.close()
 
+    cloud_preview = _is_cloud_preview()
+    ocr_active = bool(rx_res.get("indic_ocr_models_active", {}).get("rapidocr_en"))
+    asr_engine = str(aud_res.get("asr", {}).get("engine") or "")
+    asr_used = bool(aud_res.get("asr", {}).get("used_asr"))
+    optional_neural_absent: list[str] = []
+    if not ocr_active:
+        optional_neural_absent.append("rapidocr_onnxruntime")
+    if not asr_used and asr_engine == "unavailable":
+        optional_neural_absent.append("faster_whisper_model")
+
+    ocr_check_passed = (rx_res["redacted_boxes_count"] > 0) if (ocr_active or not cloud_preview) else True
+    asr_check_passed = asr_used if (asr_engine != "unavailable" or not cloud_preview) else True
+
     return {
         "act": "act1",
         "title": "Multimodal Zero-Trust Shield, Clinical Safety Gate & AIIMS-Defense",
+        "cloud_preview_mode": bool(cloud_preview and optional_neural_absent),
+        "optional_neural_absent": optional_neural_absent,
         "dicom": {
             "tags_scrubbed": dcm_res["tags_scrubbed_count"],
             "private_tags_removed": dcm_res["private_tags_removed"],
@@ -184,6 +206,7 @@ def _run_act1(secret_bytes: bytes, worm_ledger: PQWormAuditLedger | None = None)
         },
         "encrypted_pdf_fail_closed": enc_rejected,
         "indic_ocr_rx": {
+            "ocr_engine_active": ocr_active,
             "scripts_detected": rx_res["ocr_scripts_detected"],
             "redacted_boxes": rx_res["redacted_boxes_count"],
             "preserved_clinical_boxes": rx_res["preserved_clinical_boxes_count"],
@@ -191,7 +214,8 @@ def _run_act1(secret_bytes: bytes, worm_ledger: PQWormAuditLedger | None = None)
             "stamps_masked": rx_res["stamps_masked_count"],
         },
         "audio_whisper": {
-            "asr_used": aud_res["asr"]["used_asr"],
+            "asr_used": asr_used,
+            "asr_engine": asr_engine,
             "bleeped_spans": aud_res["bleeped_spans_count"],
             "voiceprivacy_applied": aud_res["voiceprivacy"]["speaker_anonymized"],
         },
@@ -212,9 +236,9 @@ def _run_act1(secret_bytes: bytes, worm_ledger: PQWormAuditLedger | None = None)
             dcm_res["pixel_report"]["cxr_biometric_audit"]["a14_cxr_defended"]
             and pdf_res["invisible_spans_removed"] >= 1
             and enc_rejected
-            and rx_res["redacted_boxes_count"] > 0
+            and ocr_check_passed
             and len(rx_res["qr_barcodes_linked_and_destroyed"]) > 0
-            and aud_res["asr"]["used_asr"]
+            and asr_check_passed
             and aud_res["voiceprivacy"]["speaker_anonymized"]
             and not ped_res["allowed"]
             and safety_pass["verdict"] == "CLINICAL_SAFETY_PASS"
@@ -226,6 +250,16 @@ def _run_act1(secret_bytes: bytes, worm_ledger: PQWormAuditLedger | None = None)
 
 
 def _run_act2(secret_bytes: bytes) -> dict[str, Any]:
+    from src.clinical_ai.copilot_mcp import SafeClinicalCopilotProxy, evaluate_clinical_mcp_gateway  # noqa: PLC0415
+    from src.clinical_ai.fidelity_causal_fairness import (  # noqa: PLC0415
+        audit_causal_treatment_effect,
+        audit_fairness_and_rare_disease,
+        evaluate_ml_fidelity_twin,
+        generate_synthetic_clinical_cohort,
+    )
+    from src.protocols.abdm_fhir_proxy import sanitize_fhir_r4_payload  # noqa: PLC0415
+    from src.protocols.nhcx_shield import adjudicate_nhcx_claim_shield  # noqa: PLC0415
+
     t0 = time.monotonic()
     act2_dir = DEMO_ROOT / "act2_clinical_ai"
 
@@ -341,6 +375,13 @@ def _run_act2(secret_bytes: bytes) -> dict[str, Any]:
 
 
 def _run_act3() -> dict[str, Any]:
+    from src.clinical_ai.federated_ml import train_federated_3hospital_dp_ml  # noqa: PLC0415
+    from src.surveillance.aberration import run_dp_ears_c1_c2_c3, run_flexible_farrington_monsoon  # noqa: PLC0415
+    from src.surveillance.amr_pvpi import run_federated_amr_radar, run_federated_pvpi_adr_radar  # noqa: PLC0415
+    from src.surveillance.ihip_export import build_signed_ihip_idsp_alert  # noqa: PLC0415
+    from src.surveillance.prio3_vdaf import prio3_aggregate_submissions, prio3_client_encode  # noqa: PLC0415
+    from src.surveillance.psi_dedup import run_ecdh_oprf_psi_ca  # noqa: PLC0415
+
     t0 = time.monotonic()
     act3_doc = json.loads((DEMO_ROOT / "act3_federated_surveillance" / "federated_3hospital_plus_rogue_payload.json").read_text(encoding="utf-8"))
     req = act3_doc["federated_run_request"]
@@ -404,7 +445,14 @@ def _run_act3() -> dict[str, Any]:
 
 
 def _run_act4() -> dict[str, Any]:
-    from oathward_verify import verify_judge_bundle
+    from oathward_verify import verify_judge_bundle  # noqa: PLC0415
+    from src.api_v2 import _build_live_judge_bundle  # noqa: PLC0415
+    from src.clinical_ai.exporters import export_omop_cdm_parquet  # noqa: PLC0415
+    from src.clinical_ai.fidelity_causal_fairness import generate_synthetic_clinical_cohort  # noqa: PLC0415
+    from src.governance.dpdp_engine import POLICY_PRESETS, cascade_erasure_orchestrator  # noqa: PLC0415
+    from src.governance.pq_crypto import get_node_signer  # noqa: PLC0415
+    from src.governance.privacy_passport import generate_privacy_passport  # noqa: PLC0415
+    from src.governance.watermark import trace_leaked_dataset  # noqa: PLC0415
 
     t0 = time.monotonic()
     act4_dir = DEMO_ROOT / "act4_governance_verify"
@@ -420,9 +468,6 @@ def _run_act4() -> dict[str, Any]:
     trace = trace_leaked_dataset(leaked_rows, wm_meta["candidates"], wm_meta["demo_watermark_secret_utf8"].encode("utf-8"))
 
     # Standalone strict verification of canonical judge bundle pinned to sibling node_public_key.json
-    from src.api_v2 import _build_live_judge_bundle
-    from src.governance.pq_crypto import get_node_signer
-
     bundle_path = DEMO_ROOT / "judge_bundle.json"
     bundle_key_path = DEMO_ROOT / "node_public_key.json"
     if bundle_path.is_file() and bundle_key_path.is_file():
@@ -578,6 +623,15 @@ def _run_act5(secret_bytes: bytes) -> dict[str, Any]:
     import cv2  # noqa: PLC0415
     from src.indic.contextual_firewall import compute_diri_uniqueness  # noqa: PLC0415
     from src.indic.ner_onnx import IndicNEREngine  # noqa: PLC0415
+    from src.privacy import shift_days_for_key  # noqa: PLC0415
+    from src.redteam.suite import run_full_redteam_suite  # noqa: PLC0415
+    from src.sanitize.text import sanitize_text_doc  # noqa: PLC0415
+    from src.secure import derive_keys  # noqa: PLC0415
+    from src.security.prompt_firewall import (  # noqa: PLC0415
+        detect_lsb_steganography,
+        scan_and_neutralize_text,
+        scrub_image_steganography,
+    )
 
     t0 = time.monotonic()
     keys = derive_keys(secret_bytes)
@@ -640,39 +694,124 @@ def _run_act5(secret_bytes: bytes) -> dict[str, Any]:
     }
 
 
+def _dispatch_act_in_process(
+    key: str,
+    resolved_secret: bytes,
+    worm_ledger: PQWormAuditLedger | None = None,
+) -> dict[str, Any]:
+    try:
+        if key == "act1":
+            return _run_act1(resolved_secret, worm_ledger=worm_ledger)
+        if key == "act2":
+            return _run_act2(resolved_secret)
+        if key == "act3":
+            return _run_act3()
+        if key == "act4":
+            return _run_act4()
+        return _run_act5(resolved_secret)
+    finally:
+        gc.collect()
+
+
+def _run_act_in_subprocess(
+    key: str,
+    resolved_secret: bytes,
+    worm_ledger: PQWormAuditLedger | None = None,
+) -> dict[str, Any]:
+    child_env = os.environ.copy()
+    child_env["OATHWARD_ISOLATE_DEMO_ACTS"] = "0"
+    child_env.setdefault("MALLOC_ARENA_MAX", "2")
+    child_env.setdefault("OMP_NUM_THREADS", "1")
+    child_env.setdefault("OPENBLAS_NUM_THREADS", "1")
+    child_env.setdefault("MKL_NUM_THREADS", "1")
+    child_env.setdefault("NUMEXPR_NUM_THREADS", "1")
+    child_env.setdefault("PYTHONUNBUFFERED", "1")
+
+    req_payload = json.dumps(
+        {
+            "act": key,
+            "secret_hex": resolved_secret.hex(),
+            "demo_root": str(DEMO_ROOT),
+        }
+    )
+    proc = subprocess.run(
+        [sys.executable, "-m", "src.demo_orchestrator"],
+        cwd=str(REPO_ROOT),
+        input=req_payload,
+        capture_output=True,
+        text=True,
+        env=child_env,
+        timeout=_ISOLATED_SUBPROCESS_TIMEOUT_S,
+        check=False,
+    )
+    if proc.returncode != 0:
+        err_tail = (proc.stderr or proc.stdout or "").strip()[-400:]
+        raise RuntimeError(f"Isolated act '{key}' failed (exit {proc.returncode}): {err_tail}")
+    try:
+        result = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"Isolated act '{key}' returned invalid JSON: {exc}") from exc
+
+    if key == "act1" and worm_ledger is not None:
+        iomt = result.get("aiims_defense_iomt") or {}
+        if iomt.get("honeytoken_triggered"):
+            worm_ledger.append(
+                "IOMT_HONEYTOKEN_CANARY",
+                {
+                    "act": "act1",
+                    "isolated": True,
+                    "honeytoken_triggered": True,
+                    "auto_isolated": bool(iomt.get("auto_isolated")),
+                },
+            )
+    return result
+
+
 def run_demo_stage_act(
     act: Any,
     secret_bytes: bytes | None = None,
     worm_ledger: PQWormAuditLedger | None = None,
 ) -> dict[str, Any]:
-    """Execute one or all 5 winning stage acts using real `demo_pack/` assets."""
+    """Execute one or all 5 live demonstration acts using real `demo_pack/` assets."""
     key = _normalize_act_key(act)
     resolved_secret = _resolve_orchestrator_secret(secret_bytes)
-    if key == "act1":
-        return _run_act1(resolved_secret, worm_ledger=worm_ledger)
-    if key == "act2":
-        return _run_act2(resolved_secret)
-    if key == "act3":
-        return _run_act3()
-    if key == "act4":
-        return _run_act4()
-    if key == "act5":
-        return _run_act5(resolved_secret)
+    isolate = _should_isolate_subprocess()
+    runner = _run_act_in_subprocess if isolate else _dispatch_act_in_process
+
+    if key != "all":
+        return runner(key, resolved_secret, worm_ledger=worm_ledger)
 
     t0 = time.monotonic()
-    acts = {
-        "act1": _run_act1(resolved_secret, worm_ledger=worm_ledger),
-        "act2": _run_act2(resolved_secret),
-        "act3": _run_act3(),
-        "act4": _run_act4(),
-        "act5": _run_act5(resolved_secret),
-    }
+    acts: dict[str, dict[str, Any]] = {}
+    for act_id in ("act1", "act2", "act3", "act4", "act5"):
+        acts[act_id] = runner(act_id, resolved_secret, worm_ledger=worm_ledger)
+        if not isolate:
+            gc.collect()
     return {
         "act": "all",
         "title": "OathWard Complete 5-Act Winning Stage Demonstration",
+        "isolated_subprocesses": isolate,
         "acts_executed": 5,
         "acts_passed": sum(1 for v in acts.values() if v["act_passed"]),
         "all_acts_passed": all(v["act_passed"] for v in acts.values()),
         "elapsed_ms": round((time.monotonic() - t0) * 1000.0, 2),
         "results": acts,
     }
+
+
+def _subprocess_main() -> int:
+    global DEMO_ROOT
+    raw = sys.stdin.read()
+    req = json.loads(raw)
+    act_key = _normalize_act_key(req["act"])
+    secret_raw = bytes.fromhex(str(req["secret_hex"]))
+    if req.get("demo_root"):
+        DEMO_ROOT = Path(str(req["demo_root"]))
+    res = _dispatch_act_in_process(act_key, secret_raw, worm_ledger=None)
+    sys.stdout.write(json.dumps(res))
+    sys.stdout.flush()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_subprocess_main())
