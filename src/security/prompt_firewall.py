@@ -2449,7 +2449,23 @@ def scrub_image_steganography(image_array: np.ndarray, bits_to_clear: int = 2) -
         )
         if not alpha_suspicious:
             cleaned[:, :, -1] = alpha
-    mse = float(np.mean((arr.astype(np.float64) - cleaned.astype(np.float64)) ** 2))
+    # Exact MSE without allocating full-frame float64 copies (arr >= cleaned, diff in 0..7).
+    total_elems = int(arr.size)
+    if total_elems == 0:
+        mse = 0.0
+    else:
+        sum_sq = 0
+        row_step = max(1, 256)
+        if arr.ndim >= 2:
+            for r0 in range(0, arr.shape[0], row_step):
+                diff_chunk = np.subtract(arr[r0 : r0 + row_step], cleaned[r0 : r0 + row_step], dtype=np.uint8)
+                counts = np.bincount(diff_chunk.ravel(), minlength=8)
+                sum_sq += sum(int(c) * (i * i) for i, c in enumerate(counts))
+        else:
+            diff_chunk = np.subtract(arr, cleaned, dtype=np.uint8)
+            counts = np.bincount(diff_chunk.ravel(), minlength=8)
+            sum_sq += sum(int(c) * (i * i) for i, c in enumerate(counts))
+        mse = float(sum_sq) / float(total_elems)
     psnr = 99.0 if mse <= 1e-12 else float(10.0 * math.log10((255.0 ** 2) / mse))
     return cleaned, {
         "before": before,

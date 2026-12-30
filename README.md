@@ -68,15 +68,15 @@ Reproducible head-to-head evaluation against real **Microsoft Presidio (`v2.2.36
 
 | Rank | System | Composite (95% CI) | PII Recall | Leak Rate | Clinical Ret. | Linkage F1 |
 |---:|---|---:|---:|---:|---:|---:|
-| **1** | **Oath Ward Full (Rules + INT8 ONNX)** | **100.00** (100.0–100.0) | **100.00%** | **0.00%** | **100.00%** | **100.00%** |
-| 2 | Oath Ward (Rules-Only Ablation) | 98.67 (97.8–99.3) | 93.33% | 6.67% | 100.00% | 100.00% |
-| 3 | Naive HIPS Surrogate Baseline | 42.57 (39.9–44.8) | 50.56% | 49.44% | 63.94% | 63.16% |
-| 4 | **Microsoft Presidio (`v2.2.366`)** | **36.11** (33.7–39.3) | 64.44% | **35.56%** | 58.18% | **10.00%** |
-| 5 | Standard Regex + EN NER | 31.64 (30.8–32.5) | 26.94% | 73.06% | 100.00% | 0.00% |
+| **1** | **Oath Ward Full (Rules + INT8 ONNX)** | **100.00** (100.00–100.00) | **100.00%** | **0.00%** | **100.00%** | **100.00%** |
+| 2 | Oath Ward (Rules-Only Ablation) | 98.67 (97.85–99.35) | 93.33% | 6.67% | 100.00% | 100.00% |
+| 3 | Naive HIPS Surrogate Baseline | 42.57 (39.92–44.79) | 50.56% | 49.44% | 63.94% | 63.16% |
+| 4 | **Microsoft Presidio (`v2.2.366`)** | **36.11** (33.73–39.26) | 64.44% | **35.56%** | 58.18% | **10.00%** |
+| 5 | Standard Regex + EN NER | 31.64 (30.81–32.53) | 26.94% | 73.06% | 100.00% | 0.00% |
 
 ### Honest Engineering Tradeoffs (Read Alongside the Scores Above)
 
-- **Hard 40-Doc Bare-Indic Stress Split (Out-of-Distribution, Zero Honorifics):** When every contextual cue (`Patient:`, `S/o`, honorifics) is stripped and OCR typos / SMS abbreviations are injected, Oath Ward Full drops to **45.00% PII recall** (`55.00%` leak rate; `+18.33 pp` neural ONNX lift over rules-only's `26.67%`). It still preserves **100.00% clinical retention** with **0 destroyed drugs** and **0/40 role-word false positives**, whereas Presidio gets `36.67%` recall, destroys **46 clinical drug mentions**, and triggers `5/40` role-word false positives.
+- **Hard 40-Doc Bare-Indic Stress Split (Out-of-Distribution, Zero Honorifics):** When every contextual cue (`Patient:`, `S/o`, honorifics) is stripped and OCR typos / SMS abbreviations are injected, Oath Ward Full drops to **45.00% PII recall** (`55.00%` leak rate; `+18.33 pp` neural ONNX lift over rules-only's `26.67%`). It still preserves **100.00% clinical retention** with **0 destroyed drugs** and **0/40 role-word false positives**. By comparison, Naive HIPS reaches `48.33%` raw recall only by destroying **40 clinical drug mentions** (`66.67%` retention), and Presidio gets `36.67%` recall while destroying **46 clinical drug mentions** (`61.67%` retention) and triggering `5/40` role-word false positives.
 - **Offline `whisper-tiny` & Kannada ASR Limits:** Bundled `models/whisper_tiny/model.bin` (75.5 MB) prioritizes offline CPU footprint over WER. Heavily accented, noisy, or code-switched Hinglish/Kanglish dictation degrades accuracy relative to larger server-grade ASR models.
 - **Handwritten Cursive & Signatures:** General pre-trained PP-OCRv3 Devanagari/Kannada recognizers (`~9 MB` each) are not fine-tuned on hospital cursive prescriptions. Cursive regions and signatures rely on fail-closed visual blackout (`fail_closed_handwritten=True`), favoring privacy safety over partial readability.
 - **Hardware TEE Emulation:** Workstations without Intel TDX / AMD SEV-SNP / TPM 2.0 emit `"hardware_tee_present": false` and sign emulated PCR measurements with hybrid `ML-DSA-65 + Ed25519`.

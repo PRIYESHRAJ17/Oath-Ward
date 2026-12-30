@@ -727,30 +727,34 @@ def _run_act_in_subprocess(
     child_env.setdefault("NUMEXPR_NUM_THREADS", "1")
     child_env.setdefault("PYTHONUNBUFFERED", "1")
 
-    req_payload = json.dumps(
-        {
-            "act": key,
-            "secret_hex": resolved_secret.hex(),
-            "demo_root": str(DEMO_ROOT),
-        }
-    )
-    proc = subprocess.run(
-        [sys.executable, "-m", "src.demo_orchestrator"],
-        cwd=str(REPO_ROOT),
-        input=req_payload,
-        capture_output=True,
-        text=True,
-        env=child_env,
-        timeout=_ISOLATED_SUBPROCESS_TIMEOUT_S,
-        check=False,
-    )
-    if proc.returncode != 0:
-        err_tail = (proc.stderr or proc.stdout or "").strip()[-400:]
-        raise RuntimeError(f"Isolated act '{key}' failed (exit {proc.returncode}): {err_tail}")
-    try:
-        result = json.loads(proc.stdout)
-    except json.JSONDecodeError as exc:
-        raise RuntimeError(f"Isolated act '{key}' returned invalid JSON: {exc}") from exc
+    with tempfile.TemporaryDirectory(prefix="oathward_act_ipc_") as ipc_dir:
+        result_path = Path(ipc_dir) / "result.json"
+        req_payload = json.dumps(
+            {
+                "act": key,
+                "secret_hex": resolved_secret.hex(),
+                "demo_root": str(DEMO_ROOT),
+                "result_path": str(result_path),
+            }
+        )
+        proc = subprocess.run(
+            [sys.executable, "-m", "src.demo_orchestrator"],
+            cwd=str(REPO_ROOT),
+            input=req_payload,
+            capture_output=True,
+            text=True,
+            env=child_env,
+            timeout=_ISOLATED_SUBPROCESS_TIMEOUT_S,
+            check=False,
+        )
+        if proc.returncode != 0:
+            err_tail = (proc.stderr or proc.stdout or "").strip()[-400:]
+            raise RuntimeError(f"Isolated act '{key}' failed (exit {proc.returncode}): {err_tail}")
+        try:
+            raw_json = result_path.read_text(encoding="utf-8") if result_path.is_file() else proc.stdout
+            result = json.loads(raw_json)
+        except (OSError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"Isolated act '{key}' returned invalid JSON: {exc}") from exc
 
     if key == "act1" and worm_ledger is not None:
         iomt = result.get("aiims_defense_iomt") or {}
@@ -808,8 +812,13 @@ def _subprocess_main() -> int:
     if req.get("demo_root"):
         DEMO_ROOT = Path(str(req["demo_root"]))
     res = _dispatch_act_in_process(act_key, secret_raw, worm_ledger=None)
-    sys.stdout.write(json.dumps(res))
-    sys.stdout.flush()
+    result_path_raw = req.get("result_path")
+    serialized = json.dumps(res)
+    if result_path_raw:
+        Path(str(result_path_raw)).write_text(serialized, encoding="utf-8")
+    else:
+        sys.stdout.write(serialized)
+        sys.stdout.flush()
     return 0
 
 

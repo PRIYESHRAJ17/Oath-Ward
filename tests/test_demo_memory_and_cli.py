@@ -136,3 +136,87 @@ def test_document_pipeline_handles_missing_rapidocr_gracefully() -> None:
         timeout=15,
     )
     assert proc.returncode == 0, proc.stderr
+
+
+def test_scrub_image_steganography_psnr_parity() -> None:
+    import math
+    import numpy as np
+
+    from src.security.prompt_firewall import scrub_image_steganography
+
+    rng = np.random.default_rng(2026)
+    img = rng.integers(0, 256, size=(64, 96, 3), dtype=np.uint8)
+    cleaned, meta = scrub_image_steganography(img, bits_to_clear=2)
+    mse_ref = float(np.mean((img.astype(np.float64) - cleaned.astype(np.float64)) ** 2))
+    psnr_ref = round(99.0 if mse_ref <= 1e-12 else 10.0 * math.log10((255.0 ** 2) / mse_ref), 2)
+    assert meta["psnr_db"] == psnr_ref
+    assert meta["stego_neutralized"] is True
+
+
+def test_demo_orchestrator_subprocess_ipc_ignores_child_stdout(tmp_path: Path) -> None:
+    import json as _json
+
+    out_file = tmp_path / "res.json"
+    req = _json.dumps(
+        {
+            "act": "act3",
+            "secret_hex": (b"z" * 32).hex(),
+            "demo_root": str(REPO_ROOT / "demo_pack"),
+            "result_path": str(out_file),
+        }
+    )
+    code = (
+        "print('NOISY_BANNER_FROM_DEP', flush=True); "
+        "from src.demo_orchestrator import _subprocess_main; "
+        "raise SystemExit(_subprocess_main())"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=str(REPO_ROOT),
+        input=req,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "NOISY_BANNER_FROM_DEP" in proc.stdout
+    parsed = _json.loads(out_file.read_text(encoding="utf-8"))
+    assert parsed["act"] == "act3"
+    assert parsed["act_passed"] is True
+
+
+def test_api_server_returns_json_500_on_unhandled_v2_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+    import urllib.error
+    import urllib.request
+
+    import api_server
+    from src import api_v2
+
+    def _boom(*_args: object, **_kwargs: object) -> object:
+        raise RuntimeError("simulated unexpected failure")
+
+    monkeypatch.setattr(api_v2, "handle_v2_post", _boom)
+    srv = api_server.create_server("127.0.0.1", 0)
+    port = srv.server_address[1]
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/v2/demo/run-act",
+            data=json.dumps({"act": 1}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with pytest.raises(urllib.error.HTTPError) as exc_info:
+            urllib.request.urlopen(req, timeout=10)
+        assert exc_info.value.code == 500
+        body = json.loads(exc_info.value.read().decode("utf-8"))
+        assert body["ok"] is False
+        assert body["error"] == "Internal server error"
+        assert body["error_type"] == "RuntimeError"
+        assert "simulated unexpected failure" not in json.dumps(body)
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        thread.join(timeout=5)

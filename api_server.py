@@ -931,7 +931,18 @@ class SecretWardsHandler(BaseHTTPRequestHandler):
             return
 
         if path.startswith("/api/v2/"):
-            res = api_v2.handle_v2_get(path, query_params=query_params)
+            try:
+                res = api_v2.handle_v2_get(path, query_params=query_params)
+            except Exception as exc:
+                _LOGGER.exception("Unhandled error in GET %s (req_id=%s)", path, req_id)
+                self._send_json(
+                    500,
+                    {"ok": False, "error": "Internal server error", "error_type": type(exc).__name__, "request_id": req_id},
+                    request_id=req_id,
+                    t0=t0,
+                    log_path=path,
+                )
+                return
             if res is not None:
                 code, body = res
                 self._send_json(code, body, request_id=req_id, t0=t0, log_path=path)
@@ -1017,7 +1028,18 @@ class SecretWardsHandler(BaseHTTPRequestHandler):
 
         if path.startswith("/api/v2/"):
             policy = pipeline_main._load_policy(POLICY_PATH)
-            res = api_v2.handle_v2_post(path, payload, policy)
+            try:
+                res = api_v2.handle_v2_post(path, payload, policy)
+            except Exception as exc:
+                _LOGGER.exception("Unhandled error in POST %s (req_id=%s)", path, req_id)
+                self._send_json(
+                    500,
+                    {"ok": False, "error": "Internal server error", "error_type": type(exc).__name__, "request_id": req_id},
+                    request_id=req_id,
+                    t0=t0,
+                    log_path=path,
+                )
+                return
             if res is not None:
                 code, body = res
                 self._send_json(code, body, request_id=req_id, t0=t0, log_path=path)

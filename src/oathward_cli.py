@@ -44,13 +44,23 @@ def _dispatch_sanitize(rest: list[str]) -> int:
 def _dispatch_verify(rest: list[str]) -> int:
     import oathward_verify  # noqa: PLC0415
 
-    return int(oathward_verify.main(rest))
+    prev_argv = sys.argv
+    try:
+        sys.argv = ["oathward verify", *rest]
+        return int(oathward_verify.main(rest))
+    finally:
+        sys.argv = prev_argv
 
 
 def _dispatch_benchmark(rest: list[str]) -> int:
     from benchmarks.indicmedpriv_3l import leaderboard  # noqa: PLC0415
 
-    return int(leaderboard.main(rest))
+    prev_argv = sys.argv
+    try:
+        sys.argv = ["oathward benchmark", *rest]
+        return int(leaderboard.main(rest))
+    finally:
+        sys.argv = prev_argv
 
 
 def _dispatch_serve(rest: list[str]) -> int:
