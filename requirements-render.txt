@@ -4,7 +4,7 @@
 # run via local/Docker deployments with `requirements-oathward.txt` and `tools/download_models.py`.
 cryptography==51.0.1
 PyYAML==6.0.5
-regex==2026.12.28
+regex==2026.12.31
 phonenumbers==9.0.46
 numpy==2.4.6
 scipy==1.18.1
